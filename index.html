@@ -975,6 +975,33 @@
             border-radius: 12px;
         }
         .project-stage-image-button[hidden] { display: none; }
+        .project-stage-image-button:disabled {
+            cursor: wait;
+        }
+        .project-stage-loading {
+            position: absolute;
+            z-index: 3;
+            left: 50%;
+            bottom: 1.25rem;
+            transform: translateX(-50%);
+            padding: 0.55rem 0.8rem;
+            border: 1px solid rgba(250, 217, 211, 0.24);
+            border-radius: 999px;
+            background: rgba(18, 16, 16, 0.88);
+            color: var(--text-soft);
+            font-size: 0.78rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+        .project-stage.is-loading .project-stage-loading,
+        .project-stage.is-load-error .project-stage-loading {
+            opacity: 1;
+        }
+        .project-stage.is-load-error .project-stage-loading {
+            color: #ffb7ae;
+        }
         .project-stage-placeholder {
             width: min(600px, 82%);
             padding: clamp(2rem, 5vw, 4rem);
@@ -998,7 +1025,7 @@
             transform: translateY(4px);
         }
         .project-stage.is-switching .project-stage-image {
-            opacity: 0;
+            opacity: 0.42;
             transform: translateY(7px) scale(0.988);
         }
         .project-stage-note,
@@ -1741,6 +1768,7 @@
             }
             .project-stage-note,
             .project-stage-image,
+            .project-stage-loading,
             .step,
             .step-num {
                 transition: none !important;
@@ -2054,35 +2082,35 @@
 
             <div class="video-grid" vid="146">
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3gabt6aads...vgmgdh4yagpya.f10002.mp4" poster="assets/posters/work-01.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/0bc3gabt6aads...vgmgdh4yagpya.f10002.mp4" data-poster="assets/posters/work-01.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 01 / AIGC VIDEO</span><h3>短视频生成样片</h3><p>展示视频生成与剪辑产出。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/全新，线上AI视频导演课.mp4" poster="assets/posters/work-02.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/全新，线上AI视频导演课.mp4" data-poster="assets/posters/work-02.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 02 / AI COURSE</span><h3>AI 视频导演课</h3><p>展示 AI 视频课程的内容策划、包装与交付能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/work-03.mp4" poster="assets/posters/work-03.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/work-03.mp4" data-poster="assets/posters/work-03.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 03 / CONTENT MATRIX</span><h3>矩阵内容样片</h3><p>表现 AIGC 短视频矩阵批量生产能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3x4ddwaagh...vnp6dho7qmoya.f10002.mp4" poster="assets/posters/work-04.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/0bc3x4ddwaagh...vnp6dho7qmoya.f10002.mp4" data-poster="assets/posters/work-04.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 04 / PRODUCT VISUAL</span><h3>产品视觉素材</h3><p>展示图像、视频和商业素材生成能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3nuehcaaiu...vq3odofwqq4ia.f10002.mp4" poster="assets/posters/work-05.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/0bc3nuehcaaiu...vq3odofwqq4ia.f10002.mp4" data-poster="assets/posters/work-05.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 05 / AUTOMATION</span><h3>自动化产出样片</h3><p>展示自动化流程下的视频生成与内容产出能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/2.mp4" poster="assets/posters/work-06.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/2.mp4" data-poster="assets/posters/work-06.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 06 / AIGC ASSET</span><h3>AIGC 素材片段</h3><p>体现电商、广告和内容营销素材经验。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/3.mp4" poster="assets/posters/work-07.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/3.mp4" data-poster="assets/posters/work-07.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 07 / EDUCATION</span><h3>教程内容样片</h3><p>展示 AI 教程内容的选题、脚本与视频包装能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0b2eeudkaaag2...vmjoduasqniaa.f10002.mp4" poster="assets/posters/work-08.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/0b2eeudkaaag2...vmjoduasqniaa.f10002.mp4" data-poster="assets/posters/work-08.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 08 / GENERATED MEDIA</span><h3>生成式视频案例</h3><p>展示生成式视频在商业视觉与内容表达中的应用。</p></div>
                 </article>
             </div>
@@ -2460,6 +2488,36 @@
             });
         }
 
+        const projectImageCache = new Map();
+        const getProjectPreviewSrc = originalSrc => originalSrc.replace(/\.png$/i, '.webp');
+
+        function preloadProjectImage(originalSrc) {
+            const previewSrc = getProjectPreviewSrc(originalSrc);
+            if (projectImageCache.has(previewSrc)) return projectImageCache.get(previewSrc);
+
+            const request = new Promise(resolve => {
+                const load = (src, isFallback = false) => {
+                    const candidate = new Image();
+                    candidate.decoding = 'async';
+                    candidate.addEventListener('load', () => {
+                        resolve({ displaySrc: src, originalSrc, ok: true });
+                    }, { once: true });
+                    candidate.addEventListener('error', () => {
+                        if (!isFallback) load(originalSrc, true);
+                        else {
+                            projectImageCache.delete(previewSrc);
+                            resolve({ displaySrc: originalSrc, originalSrc, ok: false });
+                        }
+                    }, { once: true });
+                    candidate.src = src;
+                };
+                load(previewSrc);
+            });
+
+            projectImageCache.set(previewSrc, request);
+            return request;
+        }
+
         function initProjectStories() {
             const container = document.getElementById('project-stories');
             if (!container) return;
@@ -2536,12 +2594,13 @@
                         <p class="project-story-lead">${project.lead}</p>
                     </header>
                     <div class="project-mode-tabs" role="tablist" aria-label="${project.badge}功能" style="--mode-count: ${project.modes.length}">${tabs}</div>
-                    <div class="project-stage">
+                    <div class="project-stage is-loading">
                         <div class="project-stage-note"><strong>${project.modes[0][0]}</strong><span>${project.modes[0][2]}</span></div>
                         <div class="project-stage-media">
-                            <button class="project-stage-image-button" type="button" aria-label="放大查看${project.modes[0][0]}截图">
-                                <img class="project-stage-image" alt="${project.badge} ${project.modes[0][0]}界面截图" src="${project.modes[0][3]}">
+                            <button class="project-stage-image-button" type="button" aria-label="放大查看${project.modes[0][0]}截图" disabled>
+                                <img class="project-stage-image" alt="${project.badge} ${project.modes[0][0]}界面截图" decoding="async" data-original-src="${project.modes[0][3]}">
                             </button>
+                            <span class="project-stage-loading" role="status" aria-live="polite">图片加载中…</span>
                         </div>
                     </div>`;
 
@@ -2551,52 +2610,61 @@
                 const noteDesc = article.querySelector('.project-stage-note span');
                 const imageButton = article.querySelector('.project-stage-image-button');
                 const image = article.querySelector('.project-stage-image');
+                const loadingStatus = article.querySelector('.project-stage-loading');
 
                 let activeModeIndex = 0;
                 let switchToken = 0;
 
+                const renderModeCopy = index => {
+                    const mode = project.modes[index];
+                    modeTabs.forEach((tab, tabIndex) => {
+                        const active = tabIndex === index;
+                        tab.setAttribute('aria-selected', String(active));
+                        tab.setAttribute('tabindex', active ? '0' : '-1');
+                    });
+                    noteTitle.textContent = mode[0];
+                    noteDesc.textContent = mode[2];
+                };
+
+                const showModeImage = async (index, token) => {
+                    const mode = project.modes[index];
+                    const result = await preloadProjectImage(mode[3]);
+                    if (token !== switchToken || index !== activeModeIndex) return result;
+
+                    if (!result.ok) {
+                        stage.classList.remove('is-loading', 'is-switching');
+                        stage.classList.add('is-load-error');
+                        loadingStatus.textContent = '图片加载失败，请重试';
+                        imageButton.disabled = true;
+                        return result;
+                    }
+
+                    image.src = result.displaySrc;
+                    image.dataset.originalSrc = result.originalSrc;
+                    image.alt = `${project.badge} ${mode[0]}界面截图`;
+                    imageButton.setAttribute('aria-label', `放大查看${mode[0]}截图`);
+                    imageButton.disabled = false;
+                    requestAnimationFrame(() => {
+                        stage.classList.remove('is-loading', 'is-switching', 'is-load-error');
+                    });
+                    return result;
+                };
+
                 const activateMode = (index, moveFocus = false) => {
-                    if (index === activeModeIndex) {
+                    if (index === activeModeIndex && image.getAttribute('src')) {
                         if (moveFocus) modeTabs[index].focus();
                         return;
                     }
-                    const mode = project.modes[index];
+
                     const token = ++switchToken;
                     activeModeIndex = index;
-
-                    const applyMode = () => {
-                        if (token !== switchToken) return;
-                        modeTabs.forEach((tab, tabIndex) => {
-                            const active = tabIndex === index;
-                            tab.setAttribute('aria-selected', String(active));
-                            tab.setAttribute('tabindex', active ? '0' : '-1');
-                        });
-                        noteTitle.textContent = mode[0];
-                        noteDesc.textContent = mode[2];
-                        image.src = mode[3];
-                        image.alt = `${project.badge} ${mode[0]}界面截图`;
-                        imageButton.setAttribute('aria-label', `放大查看${mode[0]}截图`);
-                        requestAnimationFrame(() => stage.classList.remove('is-switching'));
-                        if (moveFocus) modeTabs[index].focus();
-                    };
-
-                    if (reducedMotionQuery.matches) {
-                        applyMode();
-                        return;
-                    }
-
-                    stage.classList.add('is-switching');
-                    const preloadImage = new Image();
-                    let settled = false;
-                    const finishSwitch = () => {
-                        if (settled) return;
-                        settled = true;
-                        window.setTimeout(applyMode, 120);
-                    };
-                    preloadImage.addEventListener('load', finishSwitch, { once: true });
-                    preloadImage.addEventListener('error', finishSwitch, { once: true });
-                    preloadImage.src = mode[3];
-                    if (preloadImage.complete) finishSwitch();
+                    renderModeCopy(index);
+                    loadingStatus.textContent = '图片加载中…';
+                    stage.classList.remove('is-load-error');
+                    stage.classList.add('is-loading', 'is-switching');
+                    imageButton.disabled = true;
+                    showModeImage(index, token);
+                    if (moveFocus) modeTabs[index].focus();
                 };
 
                 modeTabs.forEach((tab, index) => {
@@ -2614,10 +2682,42 @@
                     });
                 });
                 imageButton.addEventListener('click', () => openProjectImage(image));
-                return article;
+                const loadInitial = () => {
+                    if (image.getAttribute('src')) return Promise.resolve();
+                    const token = ++switchToken;
+                    return showModeImage(activeModeIndex, token);
+                };
+                const preloadAll = () => Promise.all(project.modes.map(mode => preloadProjectImage(mode[3])));
+                return { article, loadInitial, preloadAll };
             };
 
-            container.replaceChildren(...projects.map(createProject));
+            const projectViews = projects.map(createProject);
+            container.replaceChildren(...projectViews.map(view => view.article));
+
+            const preloadInitials = async () => {
+                for (const view of projectViews) await view.loadInitial();
+            };
+            const startInitialQueue = () => {
+                if ('requestIdleCallback' in window) requestIdleCallback(preloadInitials, { timeout: 1200 });
+                else window.setTimeout(preloadInitials, 250);
+            };
+
+            if (document.readyState === 'complete') startInitialQueue();
+            else window.addEventListener('load', startInitialQueue, { once: true });
+
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (!entry.isIntersecting) return;
+                        const view = projectViews.find(candidate => candidate.article === entry.target);
+                        view?.preloadAll();
+                        observer.unobserve(entry.target);
+                    });
+                }, { rootMargin: '1200px 0px' });
+                projectViews.forEach(view => observer.observe(view.article));
+            } else {
+                window.setTimeout(() => projectViews.forEach(view => view.preloadAll()), 1800);
+            }
         }
 
         let lastProjectImageTrigger = null;
@@ -2626,7 +2726,7 @@
             const modal = document.getElementById('project-image-modal');
             const modalImage = modal.querySelector('img');
             lastProjectImageTrigger = sourceImage.closest('button');
-            modalImage.src = sourceImage.currentSrc || sourceImage.src;
+            modalImage.src = sourceImage.dataset.originalSrc || sourceImage.currentSrc || sourceImage.src;
             modalImage.alt = sourceImage.alt;
             modal.hidden = false;
             modal.setAttribute('aria-hidden', 'false');
@@ -2651,6 +2751,34 @@
             document.addEventListener('keydown', event => {
                 if (event.key === 'Escape' && !modal.hidden) close();
             });
+        }
+
+        function applyVideoPoster(video) {
+            const poster = video.dataset.poster;
+            if (!poster || video.getAttribute('poster')) return;
+            video.poster = poster;
+            video.closest('.video-card')?.style.setProperty('--video-poster', `url("${poster}")`);
+        }
+
+        function initDeferredVideoPosters() {
+            const videos = Array.from(document.querySelectorAll('.video-card video[data-poster]'));
+            if (!videos.length) return;
+
+            if (!('IntersectionObserver' in window)) {
+                const loadAllPosters = () => videos.forEach(applyVideoPoster);
+                if (document.readyState === 'complete') window.setTimeout(loadAllPosters, 0);
+                else window.addEventListener('load', loadAllPosters, { once: true });
+                return;
+            }
+
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    applyVideoPoster(entry.target);
+                    observer.unobserve(entry.target);
+                });
+            }, { rootMargin: '1200px 0px' });
+            videos.forEach(video => observer.observe(video));
         }
 
         function initVideoModal() {
@@ -2748,12 +2876,7 @@
         function initVideoCardHover() {
             document.querySelectorAll('.video-card video').forEach(video => {
                 const card = video.closest('.video-card');
-                const poster = video.poster;
                 let isHovering = false;
-
-                if (poster) {
-                    card.style.setProperty('--video-poster', `url("${poster}")`);
-                }
 
                 const showLoadedVideo = () => {
                     card.classList.remove('is-video-loading');
@@ -2761,6 +2884,7 @@
                 };
 
                 card.addEventListener('mouseenter', () => {
+                    applyVideoPoster(video);
                     isHovering = true;
 
                     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
@@ -3055,7 +3179,7 @@
             });
 
             
-            if (typeof THREE !== 'undefined') initWebGL();
+            if (typeof THREE !== 'undefined' && finePointerQuery.matches) initWebGL();
         }
 
         initProjectStories();
@@ -3064,6 +3188,7 @@
         prepareHeroBrandOpen();
         initProjectImageModal();
         if (!reducedMotionQuery.matches && finePointerQuery.matches) initCursorEffects();
+        initDeferredVideoPosters();
         initVideoModal();
         if (!reducedMotionQuery.matches && finePointerQuery.matches) initVideoCardHover();
         if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
