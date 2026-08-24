@@ -872,6 +872,8 @@
             margin-bottom: 1rem;
         }
         .project-mode-tab {
+            position: relative;
+            overflow: hidden;
             min-height: 102px;
             padding: 1rem;
             border: 1px solid rgba(255, 255, 255, 0.13);
@@ -884,6 +886,24 @@
             flex-direction: column;
             gap: 0.45rem;
             transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+        }
+        .project-mode-tab::after {
+            content: "";
+            position: absolute;
+            inset: -35% auto -35% -42%;
+            width: 32%;
+            transform: skewX(-18deg);
+            background: linear-gradient(90deg, transparent, rgba(255, 239, 235, 0.3), transparent);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .project-mode-tab.is-pressing::after {
+            opacity: 1;
+            animation: project-tab-sweep 0.48s ease-out;
+        }
+        @keyframes project-tab-sweep {
+            from { left: -42%; }
+            to { left: 118%; }
         }
         .project-mode-tab:hover {
             transform: translateY(-3px);
@@ -1022,15 +1042,15 @@
         }
         .project-stage.is-switching .project-stage-note {
             opacity: 0.42;
-            transform: translateY(4px);
+            transform: translateY(8px);
         }
         .project-stage.is-switching .project-stage-image {
             opacity: 0.42;
-            transform: translateY(7px) scale(0.988);
+            transform: translateY(8px) scale(0.988);
         }
         .project-stage-note,
         .project-stage-image {
-            transition: opacity 0.24s ease, transform 0.24s ease;
+            transition: opacity 0.32s ease, transform 0.32s ease;
         }
         .project-image-modal {
             position: fixed;
@@ -1769,10 +1789,13 @@
             .project-stage-note,
             .project-stage-image,
             .project-stage-loading,
+            .project-mode-tab,
             .step,
             .step-num {
                 transition: none !important;
+                animation: none !important;
             }
+            .project-mode-tab::after { display: none !important; }
             .step {
                 opacity: 1;
             }
@@ -2010,11 +2033,11 @@
                             <p>在产品开发过程中，我同时负责工作流搭建、功能测试、问题排查、部署验收和后续迭代，并对最终的产品体验与交付结果负责。</p>
                             <p>熟练使用 ComfyUI，能够围绕图像生成、视频生成、语音合成、角色动画和数字人内容，完成模型选型、节点编排、参数调试、结果校验、异常处理与工作流封装。</p>
                             <p>能够根据生成质量、运行速度、使用成本和稳定性要求，组合开源模型与闭源商业模型；开源模型实践包括 <span class="keep-together">MiniMax H3</span>、<span class="keep-together">IndexTTS 2.5</span>、<span class="keep-together">Wan-Animate-2</span> 等，并将不同模型接入可复用的内容生产链路。</p>
-                            <p>已沉淀 74 套实际使用的 ComfyUI 工作流，相关产品支持约 30 人团队，月产出短视频 1000+ 条。</p>
+                            <p>已沉淀 74 套实际使用的 ComfyUI 工作流，相关产品支持 30+ 人团队，月产出短视频 1000+ 条。</p>
                         </div>
                         <div class="profile-tags" aria-label="核心履历数据">
                             <div class="profile-tag">
-                                <strong class="count-up" data-count="30" data-suffix="人">30人</strong>
+                                <strong class="count-up" data-count="30" data-suffix="+人">30+人</strong>
                                 <span>团队日常使用</span>
                             </div>
                             <div class="profile-tag">
@@ -2040,8 +2063,8 @@
         <section id="projects" vid="37">
             <div class="section-header reveal" vid="38">
                 <span class="meta-label" vid="39">[03] Signal Metrics</span>
-                <h2 class="section-title-lines" vid="40"><span>用真实使用结果，</span><span>证明产品价值。</span></h2>
-                <p class="panel-desc" style="max-width: 980px;" vid="41">以下数据来自已部署产品的实际使用：团队规模、内容产出和工作流沉淀共同构成产品落地的证据。</p>
+                <h2 class="section-title-lines" vid="40"><span>用真实使用数据，</span><span>呈现产品落地效果。</span></h2>
+                <p class="panel-desc" style="max-width: 980px;" vid="41">以下数据来自已部署产品的实际使用：团队规模、内容产出和工作流沉淀，共同呈现产品的实际落地情况。</p>
             </div>
 
             <div class="grid-3 reveal" vid="42">
@@ -2058,7 +2081,7 @@
                         <span class="meta-label" vid="52">Metric .02</span>
                         <svg class="star-motif" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" vid="53"><path d="M12 0L13.5 10.5L24 12L13.5 13.5L12 24L10.5 13.5L0 12L10.5 10.5L12 0Z" vid="54"></path></svg>
                     </div>
-                    <h3 class="panel-title count-up" data-count="30" data-suffix=" 人团队使用" vid="55">30 人团队使用</h3>
+                    <h3 class="panel-title count-up" data-count="30" data-suffix="+ 人团队使用" vid="55">30+ 人团队使用</h3>
                     <p class="panel-desc" vid="56">把复杂 AI 工具封装为团队可理解、可操作、可复用的内部产品，降低非技术成员的使用门槛。</p>
                 </div>
                 <div class="panel" vid="57">
@@ -2153,7 +2176,7 @@
         <section class="reveal" vid="87">
             <div class="section-header" style="margin-bottom: 3rem;" vid="88">
                 <span class="meta-label" vid="89">[06] Core Projects</span>
-                <h2 vid="90">三个项目证明核心能力</h2>
+                <h2 vid="90">三项核心能力，支撑 AI 产品落地</h2>
             </div>
             
             <div class="stats-grid" vid="91">
@@ -2163,7 +2186,7 @@
                     <h4 class="panel-title" style="margin-bottom: 0.5rem;" vid="95">短视频矩阵 AI Agent 自动化生产系统</h4>
                     <p class="panel-desc" vid="96">覆盖对标账号抓取、选题生成、脚本生成、素材生成、视频生成、自动发布和定时发布，形成完整内容生产闭环。</p>
                     <p class="panel-desc project-proof"><strong>独立完成</strong>需求拆解、流程设计、模型接入、Agent Loop 搭建、内部工具开发和团队推广使用。</p>
-                    <p class="panel-desc project-proof"><strong>结果</strong>支持约 30 人团队、数十个矩阵账号运营，月产出短视频 1000+ 条。</p>
+                    <p class="panel-desc project-proof"><strong>结果</strong>支持 30+ 人团队、数十个矩阵账号运营，月产出短视频 1000+ 条。</p>
                 </div>
                 <div class="stat-item" vid="97">
                     <div class="meta-label" style="margin-bottom: 1rem;" vid="98">Project 02</div>
@@ -2579,7 +2602,7 @@
 
             const createProject = (project) => {
                 const article = document.createElement('article');
-                article.className = 'project-story reveal';
+                article.className = 'project-story';
                 article.id = `project-${project.id}`;
                 const tabs = project.modes.map((mode, index) => `
                     <button class="project-mode-tab" type="button" role="tab" aria-selected="${index === 0}" tabindex="${index === 0 ? '0' : '-1'}" data-mode-index="${index}">
@@ -2667,8 +2690,21 @@
                     if (moveFocus) modeTabs[index].focus();
                 };
 
+                const playTabPress = tab => {
+                    if (reducedMotionQuery.matches) return;
+                    tab.classList.remove('is-pressing');
+                    void tab.offsetWidth;
+                    tab.classList.add('is-pressing');
+                };
+
                 modeTabs.forEach((tab, index) => {
-                    tab.addEventListener('click', () => activateMode(index));
+                    tab.addEventListener('click', () => {
+                        playTabPress(tab);
+                        activateMode(index);
+                    });
+                    tab.addEventListener('animationend', event => {
+                        if (event.animationName === 'project-tab-sweep') tab.classList.remove('is-pressing');
+                    });
                     tab.addEventListener('keydown', (event) => {
                         let next = index;
                         if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % modeTabs.length;
@@ -2961,6 +2997,39 @@
         }
 
         
+        function initProjectStoryReveals(reduceMotion) {
+            document.querySelectorAll('.project-story').forEach(story => {
+                const header = story.querySelector('.project-story-head');
+                const tabs = Array.from(story.querySelectorAll('.project-mode-tab'));
+                const stage = story.querySelector('.project-stage');
+                const targets = [header, ...tabs, stage].filter(Boolean);
+
+                if (reduceMotion) {
+                    gsap.set(targets, { clearProps: 'opacity,transform' });
+                    return;
+                }
+
+                const mobile = window.matchMedia('(max-width: 768px)').matches;
+                gsap.set(header, { opacity: 0, y: mobile ? 28 : 46 });
+                gsap.set(tabs, { opacity: 0, y: mobile ? 24 : 38 });
+                gsap.set(stage, { opacity: 0, y: mobile ? 30 : 48 });
+
+                const timeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: story,
+                        start: 'top 82%',
+                        once: true
+                    },
+                    onComplete: () => gsap.set(targets, { clearProps: 'opacity,transform' })
+                });
+
+                timeline
+                    .to(header, { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 0)
+                    .to(tabs, { opacity: 1, y: 0, duration: 1.15, stagger: 0.12, ease: 'power3.out' }, 0.12)
+                    .to(stage, { opacity: 1, y: 0, duration: 1.35, ease: 'power3.out' }, 0.4);
+            });
+        }
+
         function prepareLayeredReveals() {
             const groupSelectors = ['.product-overview-grid', '.grid-3', '.video-grid', '.stats-grid', '.future-grid'];
             groupSelectors.forEach((selector) => {
@@ -3138,6 +3207,7 @@
                     element.style.opacity = '1';
                     element.style.transform = 'none';
                 });
+                initProjectStoryReveals(true);
                 initLayeredReveals(true);
                 initCountUps(true);
                 initMethodProgress(true);
@@ -3166,6 +3236,7 @@
                 });
             });
 
+            initProjectStoryReveals(false);
             initLayeredReveals(false);
             initCountUps(false);
             initMethodProgress(false);
