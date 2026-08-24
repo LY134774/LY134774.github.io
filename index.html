@@ -2105,35 +2105,35 @@
 
             <div class="video-grid" vid="146">
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3gabt6aads...vgmgdh4yagpya.f10002.mp4" data-poster="assets/posters/work-01.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/0bc3gabt6aads...vgmgdh4yagpya.f10002.mp4" poster="assets/posters/work-01.jpg" muted loop playsinline preload="auto"></video>
                     <div class="video-meta"><span class="meta-label">WORK 01 / AIGC VIDEO</span><h3>短视频生成样片</h3><p>展示视频生成与剪辑产出。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/全新，线上AI视频导演课.mp4" data-poster="assets/posters/work-02.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/全新，线上AI视频导演课.mp4" poster="assets/posters/work-02.jpg" muted loop playsinline preload="auto"></video>
                     <div class="video-meta"><span class="meta-label">WORK 02 / AI COURSE</span><h3>AI 视频导演课</h3><p>展示 AI 视频课程的内容策划、包装与交付能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/work-03.mp4" data-poster="assets/posters/work-03.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/work-03.mp4" poster="assets/posters/work-03.jpg" muted loop playsinline preload="auto"></video>
                     <div class="video-meta"><span class="meta-label">WORK 03 / CONTENT MATRIX</span><h3>矩阵内容样片</h3><p>表现 AIGC 短视频矩阵批量生产能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3x4ddwaagh...vnp6dho7qmoya.f10002.mp4" data-poster="assets/posters/work-04.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/0bc3x4ddwaagh...vnp6dho7qmoya.f10002.mp4" poster="assets/posters/work-04.jpg" muted loop playsinline preload="auto"></video>
                     <div class="video-meta"><span class="meta-label">WORK 04 / PRODUCT VISUAL</span><h3>产品视觉素材</h3><p>展示图像、视频和商业素材生成能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3nuehcaaiu...vq3odofwqq4ia.f10002.mp4" data-poster="assets/posters/work-05.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/0bc3nuehcaaiu...vq3odofwqq4ia.f10002.mp4" poster="assets/posters/work-05.jpg" muted loop playsinline preload="auto"></video>
                     <div class="video-meta"><span class="meta-label">WORK 05 / AUTOMATION</span><h3>自动化产出样片</h3><p>展示自动化流程下的视频生成与内容产出能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/2.mp4" data-poster="assets/posters/work-06.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/2.mp4" poster="assets/posters/work-06.jpg" muted loop playsinline preload="auto"></video>
                     <div class="video-meta"><span class="meta-label">WORK 06 / AIGC ASSET</span><h3>AIGC 素材片段</h3><p>体现电商、广告和内容营销素材经验。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/3.mp4" data-poster="assets/posters/work-07.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/3.mp4" poster="assets/posters/work-07.jpg" muted loop playsinline preload="auto"></video>
                     <div class="video-meta"><span class="meta-label">WORK 07 / EDUCATION</span><h3>教程内容样片</h3><p>展示 AI 教程内容的选题、脚本与视频包装能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0b2eeudkaaag2...vmjoduasqniaa.f10002.mp4" data-poster="assets/posters/work-08.jpg" muted loop playsinline preload="none"></video>
+                    <video src="assets/videos/0b2eeudkaaag2...vmjoduasqniaa.f10002.mp4" poster="assets/posters/work-08.jpg" muted loop playsinline preload="auto"></video>
                     <div class="video-meta"><span class="meta-label">WORK 08 / GENERATED MEDIA</span><h3>生成式视频案例</h3><p>展示生成式视频在商业视觉与内容表达中的应用。</p></div>
                 </article>
             </div>
@@ -2270,9 +2270,7 @@
                 <div class="video-modal-title" id="video-modal-title">视频作品</div>
                 <button class="video-modal-close" type="button" aria-label="关闭视频">×</button>
             </div>
-            <div class="video-modal-player-wrap">
-                <video class="video-modal-player" controls controlsList="nodownload" disablePictureInPicture playsinline preload="metadata"></video>
-            </div>
+            <div class="video-modal-player-wrap"></div>
         </div>
     </div>
     <div class="project-image-modal" id="project-image-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="项目截图大图预览">
@@ -2512,29 +2510,45 @@
         }
 
         const projectImageCache = new Map();
+        const projectOriginalImageCache = new Map();
         const getProjectPreviewSrc = originalSrc => originalSrc.replace(/\.png$/i, '.webp');
+
+        function preloadProjectOriginalImage(originalSrc) {
+            if (projectOriginalImageCache.has(originalSrc)) return projectOriginalImageCache.get(originalSrc);
+
+            const request = new Promise(resolve => {
+                const candidate = new Image();
+                candidate.decoding = 'async';
+                candidate.addEventListener('load', () => {
+                    resolve({ displaySrc: originalSrc, originalSrc, ok: true });
+                }, { once: true });
+                candidate.addEventListener('error', () => {
+                    projectOriginalImageCache.delete(originalSrc);
+                    resolve({ displaySrc: originalSrc, originalSrc, ok: false });
+                }, { once: true });
+                candidate.src = originalSrc;
+            });
+
+            projectOriginalImageCache.set(originalSrc, request);
+            return request;
+        }
 
         function preloadProjectImage(originalSrc) {
             const previewSrc = getProjectPreviewSrc(originalSrc);
             if (projectImageCache.has(previewSrc)) return projectImageCache.get(previewSrc);
 
             const request = new Promise(resolve => {
-                const load = (src, isFallback = false) => {
-                    const candidate = new Image();
-                    candidate.decoding = 'async';
-                    candidate.addEventListener('load', () => {
-                        resolve({ displaySrc: src, originalSrc, ok: true });
-                    }, { once: true });
-                    candidate.addEventListener('error', () => {
-                        if (!isFallback) load(originalSrc, true);
-                        else {
-                            projectImageCache.delete(previewSrc);
-                            resolve({ displaySrc: originalSrc, originalSrc, ok: false });
-                        }
-                    }, { once: true });
-                    candidate.src = src;
-                };
-                load(previewSrc);
+                const candidate = new Image();
+                candidate.decoding = 'async';
+                candidate.addEventListener('load', () => {
+                    resolve({ displaySrc: previewSrc, originalSrc, ok: true });
+                }, { once: true });
+                candidate.addEventListener('error', async () => {
+                    const fallback = await preloadProjectOriginalImage(originalSrc);
+                    if (!fallback.ok) projectImageCache.delete(previewSrc);
+                    resolve(fallback);
+                }, { once: true });
+                candidate.src = previewSrc;
             });
 
             projectImageCache.set(previewSrc, request);
@@ -2723,37 +2737,20 @@
                     const token = ++switchToken;
                     return showModeImage(activeModeIndex, token);
                 };
-                const preloadAll = () => Promise.all(project.modes.map(mode => preloadProjectImage(mode[3])));
+                const preloadAll = () => Promise.all(project.modes.flatMap(mode => [
+                    preloadProjectImage(mode[3]),
+                    preloadProjectOriginalImage(mode[3])
+                ]));
                 return { article, loadInitial, preloadAll };
             };
 
             const projectViews = projects.map(createProject);
             container.replaceChildren(...projectViews.map(view => view.article));
 
-            const preloadInitials = async () => {
-                for (const view of projectViews) await view.loadInitial();
-            };
-            const startInitialQueue = () => {
-                if ('requestIdleCallback' in window) requestIdleCallback(preloadInitials, { timeout: 1200 });
-                else window.setTimeout(preloadInitials, 250);
-            };
-
-            if (document.readyState === 'complete') startInitialQueue();
-            else window.addEventListener('load', startInitialQueue, { once: true });
-
-            if ('IntersectionObserver' in window) {
-                const observer = new IntersectionObserver(entries => {
-                    entries.forEach(entry => {
-                        if (!entry.isIntersecting) return;
-                        const view = projectViews.find(candidate => candidate.article === entry.target);
-                        view?.preloadAll();
-                        observer.unobserve(entry.target);
-                    });
-                }, { rootMargin: '1200px 0px' });
-                projectViews.forEach(view => observer.observe(view.article));
-            } else {
-                window.setTimeout(() => projectViews.forEach(view => view.preloadAll()), 1800);
-            }
+            projectViews.forEach(view => {
+                void view.loadInitial();
+                void view.preloadAll();
+            });
         }
 
         let lastProjectImageTrigger = null;
@@ -2790,98 +2787,88 @@
         }
 
         function applyVideoPoster(video) {
-            const poster = video.dataset.poster;
-            if (!poster || video.getAttribute('poster')) return;
-            video.poster = poster;
+            const poster = video.getAttribute('poster');
+            if (!poster) return;
             video.closest('.video-card')?.style.setProperty('--video-poster', `url("${poster}")`);
         }
 
-        function initDeferredVideoPosters() {
-            const videos = Array.from(document.querySelectorAll('.video-card video[data-poster]'));
-            if (!videos.length) return;
-
-            if (!('IntersectionObserver' in window)) {
-                const loadAllPosters = () => videos.forEach(applyVideoPoster);
-                if (document.readyState === 'complete') window.setTimeout(loadAllPosters, 0);
-                else window.addEventListener('load', loadAllPosters, { once: true });
-                return;
-            }
-
-            const observer = new IntersectionObserver(entries => {
-                entries.forEach(entry => {
-                    if (!entry.isIntersecting) return;
-                    applyVideoPoster(entry.target);
-                    observer.unobserve(entry.target);
-                });
-            }, { rootMargin: '1200px 0px' });
-            videos.forEach(video => observer.observe(video));
+        function initImmediateVideoLoading() {
+            document.querySelectorAll('.video-card video').forEach(video => {
+                applyVideoPoster(video);
+                video.preload = 'auto';
+                if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) video.load();
+            });
         }
 
         function initVideoModal() {
             const modal = document.getElementById('video-modal');
-            const modalVideo = modal.querySelector('.video-modal-player');
+            const playerWrap = modal.querySelector('.video-modal-player-wrap');
             const modalTitle = modal.querySelector('.video-modal-title');
             const closeButton = modal.querySelector('.video-modal-close');
             const previewVideos = document.querySelectorAll('.video-card video');
             let lastVideoTrigger = null;
-
-            const getVideoSrc = (video) => {
-                if (!video.dataset.videoSrc) {
-                    video.dataset.videoSrc = video.getAttribute('src') || video.currentSrc;
-                }
-                return video.dataset.videoSrc;
-            };
-
-            const restoreVideoPreview = (video) => {
-                const src = getVideoSrc(video);
-                if (!video.getAttribute('src')) {
-                    video.setAttribute('src', src);
-                }
-                video.preload = 'none';
-            };
-
-            const stopVideoLoad = (video) => {
-                getVideoSrc(video);
-                video.pause();
-                video.removeAttribute('src');
-                video.preload = 'none';
-                video.load();
-            };
+            let activeVideo = null;
+            let activeCard = null;
+            let originParent = null;
+            let originNextSibling = null;
+            let originalVideoState = null;
 
             const closeModal = () => {
+                if (!activeVideo) return;
                 modal.classList.remove('open');
                 modal.setAttribute('aria-hidden', 'true');
-                modalVideo.pause();
-                modalVideo.removeAttribute('src');
-                modalVideo.load();
-                previewVideos.forEach(restoreVideoPreview);
+                activeVideo.pause();
+                activeVideo.classList.remove('video-modal-player');
+                activeVideo.controls = originalVideoState.controls;
+                activeVideo.muted = originalVideoState.muted;
+                activeVideo.loop = originalVideoState.loop;
+                activeVideo.disablePictureInPicture = originalVideoState.disablePictureInPicture;
+                if (originalVideoState.controlsList === null) activeVideo.removeAttribute('controlsList');
+                else activeVideo.setAttribute('controlsList', originalVideoState.controlsList);
+                originParent.insertBefore(activeVideo, originNextSibling);
+                activeCard.classList.remove('is-video-in-modal');
                 document.body.style.overflow = '';
-                lastVideoTrigger?.focus();
+                const focusTarget = lastVideoTrigger;
+                activeVideo = null;
+                activeCard = null;
+                originParent = null;
+                originNextSibling = null;
+                originalVideoState = null;
+                focusTarget?.focus();
             };
 
             const openModal = (card) => {
+                if (activeVideo) return;
                 lastVideoTrigger = card;
-                const previewVideo = card.querySelector('video');
+                activeVideo = card.querySelector('video');
+                if (!activeVideo) return;
+                activeCard = card;
+                originParent = activeVideo.parentNode;
+                originNextSibling = activeVideo.nextSibling;
+                originalVideoState = {
+                    controls: activeVideo.controls,
+                    muted: activeVideo.muted,
+                    loop: activeVideo.loop,
+                    disablePictureInPicture: activeVideo.disablePictureInPicture,
+                    controlsList: activeVideo.getAttribute('controlsList')
+                };
                 const title = card.querySelector('.video-meta h3')?.textContent?.trim() || '视频作品';
-                const source = getVideoSrc(previewVideo);
-
-                previewVideos.forEach(video => {
-                    stopVideoLoad(video);
-                });
 
                 modalTitle.textContent = title;
-                modalVideo.src = source;
-                modalVideo.setAttribute('controlsList', 'nodownload');
-                modalVideo.setAttribute('disablePictureInPicture', '');
-                modalVideo.load();
+                activeCard.classList.add('is-video-in-modal');
+                activeVideo.classList.add('video-modal-player');
+                activeVideo.controls = true;
+                activeVideo.muted = false;
+                activeVideo.loop = false;
+                activeVideo.disablePictureInPicture = true;
+                activeVideo.setAttribute('controlsList', 'nodownload');
+                playerWrap.append(activeVideo);
                 modal.classList.add('open');
                 modal.setAttribute('aria-hidden', 'false');
                 document.body.style.overflow = 'hidden';
                 closeButton.focus();
-                modalVideo.play().catch(() => {});
+                activeVideo.play().catch(() => {});
             };
-
-            modalVideo.addEventListener('contextmenu', (event) => event.preventDefault());
 
             previewVideos.forEach(video => {
                 video.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -2929,17 +2916,17 @@
                     }
 
                     card.classList.add('is-video-loading');
-                    if (video.preload !== 'auto') {
-                        video.preload = 'auto';
-                        video.load();
-                    }
                     video.addEventListener('canplay', showLoadedVideo, { once: true });
+                    if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) video.load();
                 });
                 card.addEventListener('mouseleave', () => {
                     isHovering = false;
+                    if (card.classList.contains('is-video-in-modal')) {
+                        card.classList.remove('is-video-loading');
+                        return;
+                    }
                     video.pause();
                     video.currentTime = 0;
-                    video.preload = 'none';
                     card.classList.remove('is-video-loading');
                 });
             });
@@ -3259,7 +3246,7 @@
         prepareHeroBrandOpen();
         initProjectImageModal();
         if (!reducedMotionQuery.matches && finePointerQuery.matches) initCursorEffects();
-        initDeferredVideoPosters();
+        initImmediateVideoLoading();
         initVideoModal();
         if (!reducedMotionQuery.matches && finePointerQuery.matches) initVideoCardHover();
         if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
