@@ -2105,35 +2105,35 @@
 
             <div class="video-grid" vid="146">
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3gabt6aads...vgmgdh4yagpya.f10002.mp4" poster="assets/posters/work-01.jpg" muted loop playsinline preload="metadata"></video>
+                    <video data-src="assets/videos/0bc3gabt6aads...vgmgdh4yagpya.f10002.mp4" poster="assets/posters/work-01.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 01 / AIGC VIDEO</span><h3>短视频生成样片</h3><p>展示视频生成与剪辑产出。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/全新，线上AI视频导演课.mp4" poster="assets/posters/work-02.jpg" muted loop playsinline preload="metadata"></video>
+                    <video data-src="assets/videos/全新，线上AI视频导演课.mp4" poster="assets/posters/work-02.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 02 / AI COURSE</span><h3>AI 视频导演课</h3><p>展示 AI 视频课程的内容策划、包装与交付能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/work-03.mp4" poster="assets/posters/work-03.jpg" muted loop playsinline preload="metadata"></video>
+                    <video data-src="assets/videos/work-03.mp4" poster="assets/posters/work-03.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 03 / CONTENT MATRIX</span><h3>矩阵内容样片</h3><p>表现 AIGC 短视频矩阵批量生产能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3x4ddwaagh...vnp6dho7qmoya.f10002.mp4" poster="assets/posters/work-04.jpg" muted loop playsinline preload="metadata"></video>
+                    <video data-src="assets/videos/0bc3x4ddwaagh...vnp6dho7qmoya.f10002.mp4" poster="assets/posters/work-04.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 04 / PRODUCT VISUAL</span><h3>产品视觉素材</h3><p>展示图像、视频和商业素材生成能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3nuehcaaiu...vq3odofwqq4ia.f10002.mp4" poster="assets/posters/work-05.jpg" muted loop playsinline preload="metadata"></video>
+                    <video data-src="assets/videos/0bc3nuehcaaiu...vq3odofwqq4ia.f10002.mp4" poster="assets/posters/work-05.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 05 / AUTOMATION</span><h3>自动化产出样片</h3><p>展示自动化流程下的视频生成与内容产出能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/2.mp4" poster="assets/posters/work-06.jpg" muted loop playsinline preload="metadata"></video>
+                    <video data-src="assets/videos/2.mp4" poster="assets/posters/work-06.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 06 / AIGC ASSET</span><h3>AIGC 素材片段</h3><p>体现电商、广告和内容营销素材经验。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/3.mp4" poster="assets/posters/work-07.jpg" muted loop playsinline preload="metadata"></video>
+                    <video data-src="assets/videos/3.mp4" poster="assets/posters/work-07.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 07 / EDUCATION</span><h3>教程内容样片</h3><p>展示 AI 教程内容的选题、脚本与视频包装能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0b2eeudkaaag2...vmjoduasqniaa.f10002.mp4" poster="assets/posters/work-08.jpg" muted loop playsinline preload="metadata"></video>
+                    <video data-src="assets/videos/0b2eeudkaaag2...vmjoduasqniaa.f10002.mp4" poster="assets/posters/work-08.jpg" muted loop playsinline preload="none"></video>
                     <div class="video-meta"><span class="meta-label">WORK 08 / GENERATED MEDIA</span><h3>生成式视频案例</h3><p>展示生成式视频在商业视觉与内容表达中的应用。</p></div>
                 </article>
             </div>
@@ -2333,7 +2333,26 @@
         
         requestAnimationFrame(updateLoader);
 
-        
+        const webGLPauseReasons = new Set();
+        let webGLAnimationController = null;
+
+        function syncWebGLPlayback() {
+            if (!webGLAnimationController) return;
+            if (webGLPauseReasons.size) webGLAnimationController.pause();
+            else webGLAnimationController.resume();
+        }
+
+        function setWebGLPauseReason(reason, shouldPause) {
+            if (shouldPause) webGLPauseReasons.add(reason);
+            else webGLPauseReasons.delete(reason);
+            syncWebGLPlayback();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            setWebGLPauseReason('page-hidden', document.hidden);
+        });
+        setWebGLPauseReason('page-hidden', document.hidden);
+
         const initWebGL = () => {
             const container = document.getElementById('canvas-container');
             const scene = new THREE.Scene();
@@ -2457,8 +2476,12 @@
             
             const clock = new THREE.Clock();
 
-            const animate = () => {
-                requestAnimationFrame(animate);
+            let animationFrameId = null;
+            let isRunning = false;
+
+            const renderFrame = () => {
+                if (!isRunning) return;
+                animationFrameId = requestAnimationFrame(renderFrame);
                 
                 const elapsedTime = clock.getElapsedTime();
                 material.uniforms.uTime.value = elapsedTime;
@@ -2476,7 +2499,20 @@
                 renderer.render(scene, camera);
             };
 
-            animate();
+            webGLAnimationController = {
+                pause() {
+                    if (!isRunning) return;
+                    isRunning = false;
+                    if (animationFrameId !== null) cancelAnimationFrame(animationFrameId);
+                    animationFrameId = null;
+                },
+                resume() {
+                    if (isRunning) return;
+                    isRunning = true;
+                    renderFrame();
+                }
+            };
+            syncWebGLPlayback();
 
             
             window.addEventListener('resize', () => {
@@ -2835,10 +2871,7 @@
                 const preloadPreviews = () => Promise.all(
                     project.modes.map(mode => preloadProjectImage(mode[3]))
                 );
-                const queueOriginals = () => project.modes.forEach(mode => {
-                    void preloadProjectOriginalImage(mode[3]);
-                });
-                return { article, loadInitial, preloadPreviews, queueOriginals };
+                return { article, loadInitial, preloadPreviews };
             };
 
             const projectViews = projects.map(createProject);
@@ -2846,9 +2879,6 @@
 
             projectViews.forEach(view => void view.loadInitial());
             const previewsReady = Promise.all(projectViews.map(view => view.preloadPreviews()));
-            void previewsReady.then(() => {
-                projectViews.forEach(view => view.queueOriginals());
-            });
             return previewsReady;
         }
 
@@ -2899,96 +2929,80 @@
             video.closest('.video-card')?.style.setProperty('--video-poster', `url("${poster}")`);
         }
 
-        function initPrioritizedVideoLoading(previewsReadyPromise) {
+        function initExclusiveVideoLoading() {
             const videos = Array.from(document.querySelectorAll('.video-card video'));
-            let interactionVideo = null;
-            let queueRunning = false;
-            let cancelCurrentWarmup = null;
-            let resumeWarmup = null;
+            const savedPositions = new Map();
+            const pendingRestoreHandlers = new WeakMap();
+            let activeVideo = null;
 
             videos.forEach(video => {
                 applyVideoPoster(video);
-                video.preload = 'metadata';
+                video.preload = 'none';
+                video.removeAttribute('src');
             });
 
-            const waitForInteractionEnd = () => {
-                if (!interactionVideo) return Promise.resolve();
-                return new Promise(resolve => {
-                    resumeWarmup = resolve;
-                });
+            const savePosition = video => {
+                const source = video.dataset.src;
+                if (!source) return;
+                const currentTime = Number(video.currentTime);
+                if (Number.isFinite(currentTime) && currentTime > 0.05) {
+                    savedPositions.set(source, currentTime);
+                }
             };
 
-            const warmVideo = video => {
-                if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-                    return Promise.resolve('ready');
-                }
-
-                return new Promise(resolve => {
-                    let settled = false;
-                    let timeoutId = null;
-                    const finish = status => {
-                        if (settled) return;
-                        settled = true;
-                        if (timeoutId !== null) clearTimeout(timeoutId);
-                        video.removeEventListener('loadeddata', handleLoadedData);
-                        video.removeEventListener('error', handleError);
-                        if (cancelCurrentWarmup === cancel) cancelCurrentWarmup = null;
-                        resolve(status);
-                    };
-                    const handleLoadedData = () => finish('ready');
-                    const handleError = () => finish('failed');
-                    const cancel = () => finish('cancelled');
-
-                    cancelCurrentWarmup = cancel;
-                    video.addEventListener('loadeddata', handleLoadedData);
-                    video.addEventListener('error', handleError);
-                    timeoutId = window.setTimeout(() => {
-                        finish(video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA ? 'ready' : 'failed');
-                    }, 12000);
-                    video.preload = 'auto';
-                    if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) video.load();
-                    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) finish('ready');
-                });
+            const clearPendingRestore = video => {
+                const handler = pendingRestoreHandlers.get(video);
+                if (!handler) return;
+                video.removeEventListener('loadedmetadata', handler);
+                pendingRestoreHandlers.delete(video);
             };
 
-            const runQueue = async () => {
-                if (queueRunning) return;
-                queueRunning = true;
-                await Promise.resolve(previewsReadyPromise).catch(() => {});
-
-                for (const video of videos) {
-                    while (!video.dataset.videoWarmComplete) {
-                        await waitForInteractionEnd();
-                        const status = await warmVideo(video);
-                        if (video !== interactionVideo) video.preload = 'metadata';
-                        if (status === 'ready' || status === 'failed') {
-                            video.dataset.videoWarmComplete = status;
-                            break;
-                        }
-                    }
-                }
-
-                queueRunning = false;
+            const disconnect = video => {
+                clearPendingRestore(video);
+                savePosition(video);
+                video.pause();
+                video.preload = 'none';
+                video.removeAttribute('src');
+                video.load();
             };
 
             const prioritize = video => {
-                interactionVideo = video;
-                cancelCurrentWarmup?.();
+                if (activeVideo && activeVideo !== video) disconnect(activeVideo);
+                activeVideo = video;
+                setWebGLPauseReason('video-active', true);
+
+                const source = video.dataset.src;
+                if (!source || video.getAttribute('src') === source) return;
+
+                clearPendingRestore(video);
+                const restorePosition = () => {
+                    pendingRestoreHandlers.delete(video);
+                    const savedPosition = savedPositions.get(source);
+                    if (!Number.isFinite(savedPosition) || savedPosition <= 0) return;
+                    const latestAllowed = Number.isFinite(video.duration)
+                        ? Math.max(0, video.duration - 0.25)
+                        : savedPosition;
+                    try {
+                        video.currentTime = Math.min(savedPosition, latestAllowed);
+                    } catch (error) {
+                        console.warn('无法恢复视频播放进度', error);
+                    }
+                };
+                pendingRestoreHandlers.set(video, restorePosition);
+                video.addEventListener('loadedmetadata', restorePosition, { once: true });
                 video.preload = 'auto';
-                if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) video.load();
+                video.setAttribute('src', source);
+                video.load();
             };
 
             const release = video => {
-                if (interactionVideo !== video) return;
-                interactionVideo = null;
-                video.preload = 'metadata';
-                const resume = resumeWarmup;
-                resumeWarmup = null;
-                resume?.();
-                void runQueue();
+                const wasActive = activeVideo === video;
+                disconnect(video);
+                if (!wasActive) return;
+                activeVideo = null;
+                setWebGLPauseReason('video-active', false);
             };
 
-            void runQueue();
             return { prioritize, release };
         }
 
@@ -3094,8 +3108,16 @@
             document.querySelectorAll('.video-card video').forEach(video => {
                 const card = video.closest('.video-card');
                 let isHovering = false;
+                let pendingCanPlay = null;
+
+                const clearPendingCanPlay = () => {
+                    if (!pendingCanPlay) return;
+                    video.removeEventListener('canplay', pendingCanPlay);
+                    pendingCanPlay = null;
+                };
 
                 const showLoadedVideo = () => {
+                    pendingCanPlay = null;
                     card.classList.remove('is-video-loading');
                     if (isHovering) video.play().catch(() => {});
                 };
@@ -3111,8 +3133,9 @@
                     }
 
                     card.classList.add('is-video-loading');
-                    video.addEventListener('canplay', showLoadedVideo, { once: true });
-                    if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) video.load();
+                    clearPendingCanPlay();
+                    pendingCanPlay = showLoadedVideo;
+                    video.addEventListener('canplay', pendingCanPlay, { once: true });
                 });
                 card.addEventListener('mouseleave', () => {
                     isHovering = false;
@@ -3120,10 +3143,12 @@
                         card.classList.remove('is-video-loading');
                         return;
                     }
-                    video.pause();
-                    video.currentTime = 0;
+                    clearPendingCanPlay();
                     card.classList.remove('is-video-loading');
                     videoLoadingController.release(video);
+                });
+                video.addEventListener('error', () => {
+                    if (isHovering) card.classList.remove('is-video-loading');
                 });
             });
         }
@@ -3436,13 +3461,13 @@
             if (typeof THREE !== 'undefined' && finePointerQuery.matches) initWebGL();
         }
 
-        const projectPreviewsReady = initProjectStories();
+        initProjectStories();
         prepareLayeredReveals();
         protectChineseWords();
         prepareHeroBrandOpen();
         initProjectImageModal();
         if (!reducedMotionQuery.matches && finePointerQuery.matches) initCursorEffects();
-        const videoLoadingController = initPrioritizedVideoLoading(projectPreviewsReady);
+        const videoLoadingController = initExclusiveVideoLoading();
         initVideoModal(videoLoadingController);
         if (!reducedMotionQuery.matches && finePointerQuery.matches) initVideoCardHover(videoLoadingController);
         if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
