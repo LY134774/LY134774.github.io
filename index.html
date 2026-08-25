@@ -1041,12 +1041,12 @@
             line-height: 1.7;
         }
         .project-stage.is-switching .project-stage-note {
-            opacity: 0.42;
-            transform: translateY(8px);
+            opacity: 1;
+            transform: none;
         }
         .project-stage.is-switching .project-stage-image {
-            opacity: 0.42;
-            transform: translateY(8px) scale(0.988);
+            opacity: 0;
+            transform: translateY(6px) scale(0.992);
         }
         .project-stage-note,
         .project-stage-image {
@@ -2105,35 +2105,35 @@
 
             <div class="video-grid" vid="146">
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3gabt6aads...vgmgdh4yagpya.f10002.mp4" poster="assets/posters/work-01.jpg" muted loop playsinline preload="auto"></video>
+                    <video src="assets/videos/0bc3gabt6aads...vgmgdh4yagpya.f10002.mp4" poster="assets/posters/work-01.jpg" muted loop playsinline preload="metadata"></video>
                     <div class="video-meta"><span class="meta-label">WORK 01 / AIGC VIDEO</span><h3>短视频生成样片</h3><p>展示视频生成与剪辑产出。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/全新，线上AI视频导演课.mp4" poster="assets/posters/work-02.jpg" muted loop playsinline preload="auto"></video>
+                    <video src="assets/videos/全新，线上AI视频导演课.mp4" poster="assets/posters/work-02.jpg" muted loop playsinline preload="metadata"></video>
                     <div class="video-meta"><span class="meta-label">WORK 02 / AI COURSE</span><h3>AI 视频导演课</h3><p>展示 AI 视频课程的内容策划、包装与交付能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/work-03.mp4" poster="assets/posters/work-03.jpg" muted loop playsinline preload="auto"></video>
+                    <video src="assets/videos/work-03.mp4" poster="assets/posters/work-03.jpg" muted loop playsinline preload="metadata"></video>
                     <div class="video-meta"><span class="meta-label">WORK 03 / CONTENT MATRIX</span><h3>矩阵内容样片</h3><p>表现 AIGC 短视频矩阵批量生产能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3x4ddwaagh...vnp6dho7qmoya.f10002.mp4" poster="assets/posters/work-04.jpg" muted loop playsinline preload="auto"></video>
+                    <video src="assets/videos/0bc3x4ddwaagh...vnp6dho7qmoya.f10002.mp4" poster="assets/posters/work-04.jpg" muted loop playsinline preload="metadata"></video>
                     <div class="video-meta"><span class="meta-label">WORK 04 / PRODUCT VISUAL</span><h3>产品视觉素材</h3><p>展示图像、视频和商业素材生成能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0bc3nuehcaaiu...vq3odofwqq4ia.f10002.mp4" poster="assets/posters/work-05.jpg" muted loop playsinline preload="auto"></video>
+                    <video src="assets/videos/0bc3nuehcaaiu...vq3odofwqq4ia.f10002.mp4" poster="assets/posters/work-05.jpg" muted loop playsinline preload="metadata"></video>
                     <div class="video-meta"><span class="meta-label">WORK 05 / AUTOMATION</span><h3>自动化产出样片</h3><p>展示自动化流程下的视频生成与内容产出能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/2.mp4" poster="assets/posters/work-06.jpg" muted loop playsinline preload="auto"></video>
+                    <video src="assets/videos/2.mp4" poster="assets/posters/work-06.jpg" muted loop playsinline preload="metadata"></video>
                     <div class="video-meta"><span class="meta-label">WORK 06 / AIGC ASSET</span><h3>AIGC 素材片段</h3><p>体现电商、广告和内容营销素材经验。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/3.mp4" poster="assets/posters/work-07.jpg" muted loop playsinline preload="auto"></video>
+                    <video src="assets/videos/3.mp4" poster="assets/posters/work-07.jpg" muted loop playsinline preload="metadata"></video>
                     <div class="video-meta"><span class="meta-label">WORK 07 / EDUCATION</span><h3>教程内容样片</h3><p>展示 AI 教程内容的选题、脚本与视频包装能力。</p></div>
                 </article>
                 <article class="video-card panel">
-                    <video src="assets/videos/0b2eeudkaaag2...vmjoduasqniaa.f10002.mp4" poster="assets/posters/work-08.jpg" muted loop playsinline preload="auto"></video>
+                    <video src="assets/videos/0b2eeudkaaag2...vmjoduasqniaa.f10002.mp4" poster="assets/posters/work-08.jpg" muted loop playsinline preload="metadata"></video>
                     <div class="video-meta"><span class="meta-label">WORK 08 / GENERATED MEDIA</span><h3>生成式视频案例</h3><p>展示生成式视频在商业视觉与内容表达中的应用。</p></div>
                 </article>
             </div>
@@ -2510,54 +2510,140 @@
         }
 
         const projectImageCache = new Map();
+        const projectPreviewImageQueue = [];
+        const projectPreviewImageTasks = new Map();
+        let activeProjectPreviewImages = 0;
+        const MAX_PROJECT_PREVIEW_IMAGES = 6;
+        const BACKGROUND_PROJECT_PREVIEW_IMAGES = 4;
         const projectOriginalImageCache = new Map();
+        const projectOriginalImageQueue = [];
+        const projectOriginalImageTasks = new Map();
+        let activeProjectOriginalImages = 0;
+        const MAX_PROJECT_ORIGINAL_IMAGES = 2;
         const getProjectPreviewSrc = originalSrc => originalSrc.replace(/\.png$/i, '.webp');
 
-        function preloadProjectOriginalImage(originalSrc) {
-            if (projectOriginalImageCache.has(originalSrc)) return projectOriginalImageCache.get(originalSrc);
+        function pumpProjectOriginalImageQueue() {
+            while (activeProjectOriginalImages < MAX_PROJECT_ORIGINAL_IMAGES && projectOriginalImageQueue.length) {
+                const priorityIndex = projectOriginalImageQueue.findIndex(task => task.priority);
+                if (priorityIndex === -1 && activeProjectOriginalImages > 0) return;
 
-            const request = new Promise(resolve => {
+                const taskIndex = priorityIndex === -1 ? 0 : priorityIndex;
+                const [task] = projectOriginalImageQueue.splice(taskIndex, 1);
+                projectOriginalImageTasks.delete(task.originalSrc);
+                activeProjectOriginalImages += 1;
+
                 const candidate = new Image();
                 candidate.decoding = 'async';
-                candidate.addEventListener('load', () => {
-                    resolve({ displaySrc: originalSrc, originalSrc, ok: true });
-                }, { once: true });
-                candidate.addEventListener('error', () => {
-                    projectOriginalImageCache.delete(originalSrc);
-                    resolve({ displaySrc: originalSrc, originalSrc, ok: false });
-                }, { once: true });
-                candidate.src = originalSrc;
-            });
+                let settled = false;
+                const finish = ok => {
+                    if (settled) return;
+                    settled = true;
+                    activeProjectOriginalImages -= 1;
+                    if (!ok) projectOriginalImageCache.delete(task.originalSrc);
+                    task.resolve({
+                        displaySrc: task.originalSrc,
+                        originalSrc: task.originalSrc,
+                        ok
+                    });
+                    pumpProjectOriginalImageQueue();
+                };
+                candidate.addEventListener('load', () => finish(true), { once: true });
+                candidate.addEventListener('error', () => finish(false), { once: true });
+                candidate.src = task.originalSrc;
+            }
+        }
 
+        function preloadProjectOriginalImage(originalSrc, priority = false) {
+            if (projectOriginalImageCache.has(originalSrc)) {
+                const queuedTask = projectOriginalImageTasks.get(originalSrc);
+                if (priority && queuedTask) {
+                    queuedTask.priority = true;
+                    pumpProjectOriginalImageQueue();
+                }
+                return projectOriginalImageCache.get(originalSrc);
+            }
+
+            let resolveRequest;
+            const request = new Promise(resolve => {
+                resolveRequest = resolve;
+            });
+            const task = { originalSrc, priority, resolve: resolveRequest };
             projectOriginalImageCache.set(originalSrc, request);
+            projectOriginalImageTasks.set(originalSrc, task);
+            projectOriginalImageQueue.push(task);
+            pumpProjectOriginalImageQueue();
             return request;
         }
 
-        function preloadProjectImage(originalSrc) {
-            const previewSrc = getProjectPreviewSrc(originalSrc);
-            if (projectImageCache.has(previewSrc)) return projectImageCache.get(previewSrc);
+        function pumpProjectPreviewImageQueue() {
+            while (activeProjectPreviewImages < MAX_PROJECT_PREVIEW_IMAGES && projectPreviewImageQueue.length) {
+                const priorityIndex = projectPreviewImageQueue.findIndex(task => task.priority);
+                if (priorityIndex === -1 && activeProjectPreviewImages >= BACKGROUND_PROJECT_PREVIEW_IMAGES) return;
 
-            const request = new Promise(resolve => {
+                const taskIndex = priorityIndex === -1 ? 0 : priorityIndex;
+                const [task] = projectPreviewImageQueue.splice(taskIndex, 1);
+                activeProjectPreviewImages += 1;
+
                 const candidate = new Image();
+                task.candidate = candidate;
                 candidate.decoding = 'async';
-                candidate.addEventListener('load', () => {
-                    resolve({ displaySrc: previewSrc, originalSrc, ok: true });
-                }, { once: true });
+                candidate.fetchPriority = task.priority ? 'high' : 'auto';
+                let settled = false;
+                const finish = result => {
+                    if (settled) return;
+                    settled = true;
+                    activeProjectPreviewImages -= 1;
+                    projectPreviewImageTasks.delete(task.previewSrc);
+                    if (!result.ok) projectImageCache.delete(task.previewSrc);
+                    task.resolve(result);
+                    pumpProjectPreviewImageQueue();
+                };
+                candidate.addEventListener('load', () => finish({
+                    displaySrc: task.previewSrc,
+                    originalSrc: task.originalSrc,
+                    ok: true
+                }), { once: true });
                 candidate.addEventListener('error', async () => {
-                    const fallback = await preloadProjectOriginalImage(originalSrc);
-                    if (!fallback.ok) projectImageCache.delete(previewSrc);
-                    resolve(fallback);
+                    const fallback = await preloadProjectOriginalImage(task.originalSrc, true);
+                    finish(fallback);
                 }, { once: true });
-                candidate.src = previewSrc;
-            });
+                candidate.src = task.previewSrc;
+            }
+        }
 
+        function preloadProjectImage(originalSrc, priority = false) {
+            const previewSrc = getProjectPreviewSrc(originalSrc);
+            if (projectImageCache.has(previewSrc)) {
+                const task = projectPreviewImageTasks.get(previewSrc);
+                if (priority && task) {
+                    task.priority = true;
+                    if (task.candidate) task.candidate.fetchPriority = 'high';
+                    pumpProjectPreviewImageQueue();
+                }
+                return projectImageCache.get(previewSrc);
+            }
+
+            let resolveRequest;
+            const request = new Promise(resolve => {
+                resolveRequest = resolve;
+            });
+            const task = {
+                originalSrc,
+                previewSrc,
+                priority,
+                candidate: null,
+                resolve: resolveRequest
+            };
             projectImageCache.set(previewSrc, request);
+            projectPreviewImageTasks.set(previewSrc, task);
+            projectPreviewImageQueue.push(task);
+            pumpProjectPreviewImageQueue();
             return request;
         }
 
         function initProjectStories() {
             const container = document.getElementById('project-stories');
-            if (!container) return;
+            if (!container) return Promise.resolve([]);
 
             const projects = [
                 {
@@ -2650,6 +2736,7 @@
                 const loadingStatus = article.querySelector('.project-stage-loading');
 
                 let activeModeIndex = 0;
+                let displayedModeIndex = null;
                 let switchToken = 0;
 
                 const renderModeCopy = index => {
@@ -2663,15 +2750,18 @@
                     noteDesc.textContent = mode[2];
                 };
 
-                const showModeImage = async (index, token) => {
+                const showModeImage = async (index, token, priority = false) => {
                     const mode = project.modes[index];
-                    const result = await preloadProjectImage(mode[3]);
+                    const result = await preloadProjectImage(mode[3], priority);
                     if (token !== switchToken || index !== activeModeIndex) return result;
 
                     if (!result.ok) {
                         stage.classList.remove('is-loading', 'is-switching');
                         stage.classList.add('is-load-error');
                         loadingStatus.textContent = '图片加载失败，请重试';
+                        image.removeAttribute('src');
+                        delete image.dataset.originalSrc;
+                        displayedModeIndex = null;
                         imageButton.disabled = true;
                         return result;
                     }
@@ -2681,14 +2771,19 @@
                     image.alt = `${project.badge} ${mode[0]}界面截图`;
                     imageButton.setAttribute('aria-label', `放大查看${mode[0]}截图`);
                     imageButton.disabled = false;
+                    displayedModeIndex = index;
                     requestAnimationFrame(() => {
+                        if (token !== switchToken || index !== activeModeIndex) return;
                         stage.classList.remove('is-loading', 'is-switching', 'is-load-error');
                     });
                     return result;
                 };
 
                 const activateMode = (index, moveFocus = false) => {
-                    if (index === activeModeIndex && image.getAttribute('src')) {
+                    const alreadyDisplayed = index === activeModeIndex
+                        && index === displayedModeIndex
+                        && image.getAttribute('src');
+                    if (alreadyDisplayed) {
                         if (moveFocus) modeTabs[index].focus();
                         return;
                     }
@@ -2696,11 +2791,11 @@
                     const token = ++switchToken;
                     activeModeIndex = index;
                     renderModeCopy(index);
-                    loadingStatus.textContent = '图片加载中…';
+                    loadingStatus.textContent = `正在加载${project.modes[index][0]}…`;
                     stage.classList.remove('is-load-error');
                     stage.classList.add('is-loading', 'is-switching');
                     imageButton.disabled = true;
-                    showModeImage(index, token);
+                    void showModeImage(index, token, true);
                     if (moveFocus) modeTabs[index].focus();
                 };
 
@@ -2735,22 +2830,26 @@
                 const loadInitial = () => {
                     if (image.getAttribute('src')) return Promise.resolve();
                     const token = ++switchToken;
-                    return showModeImage(activeModeIndex, token);
+                    return showModeImage(activeModeIndex, token, true);
                 };
-                const preloadAll = () => Promise.all(project.modes.flatMap(mode => [
-                    preloadProjectImage(mode[3]),
-                    preloadProjectOriginalImage(mode[3])
-                ]));
-                return { article, loadInitial, preloadAll };
+                const preloadPreviews = () => Promise.all(
+                    project.modes.map(mode => preloadProjectImage(mode[3]))
+                );
+                const queueOriginals = () => project.modes.forEach(mode => {
+                    void preloadProjectOriginalImage(mode[3]);
+                });
+                return { article, loadInitial, preloadPreviews, queueOriginals };
             };
 
             const projectViews = projects.map(createProject);
             container.replaceChildren(...projectViews.map(view => view.article));
 
-            projectViews.forEach(view => {
-                void view.loadInitial();
-                void view.preloadAll();
+            projectViews.forEach(view => void view.loadInitial());
+            const previewsReady = Promise.all(projectViews.map(view => view.preloadPreviews()));
+            void previewsReady.then(() => {
+                projectViews.forEach(view => view.queueOriginals());
             });
+            return previewsReady;
         }
 
         let lastProjectImageTrigger = null;
@@ -2758,13 +2857,20 @@
         function openProjectImage(sourceImage) {
             const modal = document.getElementById('project-image-modal');
             const modalImage = modal.querySelector('img');
+            const originalSrc = sourceImage.dataset.originalSrc || sourceImage.currentSrc || sourceImage.src;
             lastProjectImageTrigger = sourceImage.closest('button');
-            modalImage.src = sourceImage.dataset.originalSrc || sourceImage.currentSrc || sourceImage.src;
+            modal.dataset.originalSrc = originalSrc;
+            modalImage.src = sourceImage.currentSrc || sourceImage.src;
             modalImage.alt = sourceImage.alt;
             modal.hidden = false;
             modal.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
             modal.querySelector('.project-image-modal-close').focus();
+            void preloadProjectOriginalImage(originalSrc, true).then(result => {
+                if (!modal.hidden && result.ok && modal.dataset.originalSrc === originalSrc) {
+                    modalImage.src = originalSrc;
+                }
+            });
         }
 
         function initProjectImageModal() {
@@ -2774,6 +2880,7 @@
                 modal.hidden = true;
                 modal.setAttribute('aria-hidden', 'true');
                 modal.querySelector('img').removeAttribute('src');
+                delete modal.dataset.originalSrc;
                 document.body.style.overflow = '';
                 lastProjectImageTrigger?.focus();
             };
@@ -2792,15 +2899,100 @@
             video.closest('.video-card')?.style.setProperty('--video-poster', `url("${poster}")`);
         }
 
-        function initImmediateVideoLoading() {
-            document.querySelectorAll('.video-card video').forEach(video => {
+        function initPrioritizedVideoLoading(previewsReadyPromise) {
+            const videos = Array.from(document.querySelectorAll('.video-card video'));
+            let interactionVideo = null;
+            let queueRunning = false;
+            let cancelCurrentWarmup = null;
+            let resumeWarmup = null;
+
+            videos.forEach(video => {
                 applyVideoPoster(video);
+                video.preload = 'metadata';
+            });
+
+            const waitForInteractionEnd = () => {
+                if (!interactionVideo) return Promise.resolve();
+                return new Promise(resolve => {
+                    resumeWarmup = resolve;
+                });
+            };
+
+            const warmVideo = video => {
+                if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+                    return Promise.resolve('ready');
+                }
+
+                return new Promise(resolve => {
+                    let settled = false;
+                    let timeoutId = null;
+                    const finish = status => {
+                        if (settled) return;
+                        settled = true;
+                        if (timeoutId !== null) clearTimeout(timeoutId);
+                        video.removeEventListener('loadeddata', handleLoadedData);
+                        video.removeEventListener('error', handleError);
+                        if (cancelCurrentWarmup === cancel) cancelCurrentWarmup = null;
+                        resolve(status);
+                    };
+                    const handleLoadedData = () => finish('ready');
+                    const handleError = () => finish('failed');
+                    const cancel = () => finish('cancelled');
+
+                    cancelCurrentWarmup = cancel;
+                    video.addEventListener('loadeddata', handleLoadedData);
+                    video.addEventListener('error', handleError);
+                    timeoutId = window.setTimeout(() => {
+                        finish(video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA ? 'ready' : 'failed');
+                    }, 12000);
+                    video.preload = 'auto';
+                    if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) video.load();
+                    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) finish('ready');
+                });
+            };
+
+            const runQueue = async () => {
+                if (queueRunning) return;
+                queueRunning = true;
+                await Promise.resolve(previewsReadyPromise).catch(() => {});
+
+                for (const video of videos) {
+                    while (!video.dataset.videoWarmComplete) {
+                        await waitForInteractionEnd();
+                        const status = await warmVideo(video);
+                        if (video !== interactionVideo) video.preload = 'metadata';
+                        if (status === 'ready' || status === 'failed') {
+                            video.dataset.videoWarmComplete = status;
+                            break;
+                        }
+                    }
+                }
+
+                queueRunning = false;
+            };
+
+            const prioritize = video => {
+                interactionVideo = video;
+                cancelCurrentWarmup?.();
                 video.preload = 'auto';
                 if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) video.load();
-            });
+            };
+
+            const release = video => {
+                if (interactionVideo !== video) return;
+                interactionVideo = null;
+                video.preload = 'metadata';
+                const resume = resumeWarmup;
+                resumeWarmup = null;
+                resume?.();
+                void runQueue();
+            };
+
+            void runQueue();
+            return { prioritize, release };
         }
 
-        function initVideoModal() {
+        function initVideoModal(videoLoadingController) {
             const modal = document.getElementById('video-modal');
             const playerWrap = modal.querySelector('.video-modal-player-wrap');
             const modalTitle = modal.querySelector('.video-modal-title');
@@ -2827,6 +3019,7 @@
                 else activeVideo.setAttribute('controlsList', originalVideoState.controlsList);
                 originParent.insertBefore(activeVideo, originNextSibling);
                 activeCard.classList.remove('is-video-in-modal');
+                videoLoadingController.release(activeVideo);
                 document.body.style.overflow = '';
                 const focusTarget = lastVideoTrigger;
                 activeVideo = null;
@@ -2845,6 +3038,7 @@
                 activeCard = card;
                 originParent = activeVideo.parentNode;
                 originNextSibling = activeVideo.nextSibling;
+                videoLoadingController.prioritize(activeVideo);
                 originalVideoState = {
                     controls: activeVideo.controls,
                     muted: activeVideo.muted,
@@ -2896,7 +3090,7 @@
             });
         }
 
-        function initVideoCardHover() {
+        function initVideoCardHover(videoLoadingController) {
             document.querySelectorAll('.video-card video').forEach(video => {
                 const card = video.closest('.video-card');
                 let isHovering = false;
@@ -2909,6 +3103,7 @@
                 card.addEventListener('mouseenter', () => {
                     applyVideoPoster(video);
                     isHovering = true;
+                    videoLoadingController.prioritize(video);
 
                     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
                         showLoadedVideo();
@@ -2928,6 +3123,7 @@
                     video.pause();
                     video.currentTime = 0;
                     card.classList.remove('is-video-loading');
+                    videoLoadingController.release(video);
                 });
             });
         }
@@ -3240,15 +3436,15 @@
             if (typeof THREE !== 'undefined' && finePointerQuery.matches) initWebGL();
         }
 
-        initProjectStories();
+        const projectPreviewsReady = initProjectStories();
         prepareLayeredReveals();
         protectChineseWords();
         prepareHeroBrandOpen();
         initProjectImageModal();
         if (!reducedMotionQuery.matches && finePointerQuery.matches) initCursorEffects();
-        initImmediateVideoLoading();
-        initVideoModal();
-        if (!reducedMotionQuery.matches && finePointerQuery.matches) initVideoCardHover();
+        const videoLoadingController = initPrioritizedVideoLoading(projectPreviewsReady);
+        initVideoModal(videoLoadingController);
+        if (!reducedMotionQuery.matches && finePointerQuery.matches) initVideoCardHover(videoLoadingController);
         if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
             const loader = document.getElementById('loader');
             if (loader) loader.style.display = 'none';
