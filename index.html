@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" vid="0"><head vid="1">
     <meta charset="UTF-8" vid="2">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" vid="3">
+    <meta name="viewport" content="width=1440" vid="3">
     <title vid="4">林耀 | AI 产品经理作品集</title>
     <link rel="icon" href="data:," />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" vid="8"></script>
@@ -1916,6 +1916,32 @@
             }
         }
 
+        @media (hover: none), (pointer: coarse) {
+            .video-modal,
+            .project-image-modal {
+                top: 0;
+                right: auto;
+                bottom: auto;
+                left: 0;
+                width: var(--touch-modal-width, 100vw);
+                height: var(--touch-modal-height, 100vh);
+                padding: 16px;
+                transform: scale(var(--touch-modal-scale, 1));
+                transform-origin: top left;
+            }
+            .video-modal-panel {
+                width: 100%;
+                max-height: 100%;
+                gap: 0.75rem;
+            }
+            .video-modal-player {
+                height: calc(var(--touch-modal-height, 100vh) - 76px);
+            }
+            .project-image-modal img {
+                max-height: calc(var(--touch-modal-height, 100vh) - 64px);
+            }
+        }
+
         @keyframes pulse {
             0% { opacity: 1; box-shadow: 0 0 0 0 rgba(250, 217, 211, 0.4); }
             70% { opacity: 0.5; box-shadow: 0 0 0 10px rgba(250, 217, 211, 0); }
@@ -2292,6 +2318,36 @@
         
         const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
         const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+        function syncTouchModalScale() {
+            const root = document.documentElement;
+            const touchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+            if (!touchDevice) {
+                root.style.removeProperty('--touch-modal-scale');
+                root.style.removeProperty('--touch-modal-width');
+                root.style.removeProperty('--touch-modal-height');
+                return;
+            }
+
+            const layoutWidth = Math.max(root.clientWidth, window.innerWidth);
+            const layoutHeight = window.innerHeight;
+            const screenWidth = window.screen?.width || layoutWidth;
+            const screenHeight = window.screen?.height || layoutHeight;
+            const portrait = window.matchMedia('(orientation: portrait)').matches;
+            const deviceWidth = portrait
+                ? Math.min(screenWidth, screenHeight)
+                : Math.max(screenWidth, screenHeight);
+            const modalScale = Math.max(1, layoutWidth / Math.max(1, deviceWidth));
+
+            root.style.setProperty('--touch-modal-scale', modalScale.toFixed(5));
+            root.style.setProperty('--touch-modal-width', `${layoutWidth / modalScale}px`);
+            root.style.setProperty('--touch-modal-height', `${layoutHeight / modalScale}px`);
+        }
+
+        syncTouchModalScale();
+        window.addEventListener('resize', syncTouchModalScale, { passive: true });
+        window.addEventListener('orientationchange', syncTouchModalScale, { passive: true });
+        window.visualViewport?.addEventListener('resize', syncTouchModalScale, { passive: true });
         const counter = document.querySelector('.counter');
         let count = 0;
         
