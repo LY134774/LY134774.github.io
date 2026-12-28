@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <link rel="icon" href="./brand-icon.svg" type="image/svg+xml">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>账号登录</title>
+    <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="account.css">
+  </head>
+  <body>
+    <main class="account-page">
+      <section class="account-panel">
+        <div class="account-brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <div>
+            <h1>账号同步</h1>
+            <p>登录后会自动同步你的全部提示词、分类、标签和图片链接。</p>
+          </div>
+        </div>
+
+        <form id="accountForm" class="account-form">
+          <label class="field">
+            账号邮箱
+            <input id="email" autocomplete="email" placeholder="you@example.com">
+          </label>
+          <label class="field">
+            密码
+            <input id="password" type="password" autocomplete="current-password" placeholder="至少 6 位">
+          </label>
+          <div class="account-actions">
+            <button id="registerButton" type="button" class="text-button">注册</button>
+            <button id="loginButton" type="submit" class="primary-button">登录并同步</button>
+          </div>
+          <p id="status" class="account-status">输入账号密码后即可同步。</p>
+        </form>
+      </section>
+    </main>
+
+    <script src="mock-chrome.js"></script>
+    <script src="store.js"></script>
+    <script src="account.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>自动化视频生产工作台 · 交互演示版</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' font-weight='700' fill='white' font-family='sans-serif'%3EV%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./video-production-assets/styles.css" />
+  <link rel="stylesheet" href="./video-production-assets/analytics.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <span class="brand-mark" aria-hidden="true">V</span>
+        <div>
+          <p class="eyebrow">Video AutoFlow</p>
+          <h1>自动化视频生产工作台</h1>
+        </div>
+      </div>
+      <button class="ghost-btn" id="configTopBtn" type="button">配置中心</button>
+      <button class="topbar-status demo-status-btn" id="demoResetBadge" type="button" aria-label="交互演示版，点击重置演示状态" title="点击一键重置全部演示状态">
+        <span class="status-dot is-running"></span>
+        <span>交互演示版（点击重置）</span>
+        <strong id="topStatusText">等待输入板块</strong>
+      </button>
+      <div class="topbar-actions">
+        <a class="ghost-btn demo-back-link" id="backToPortfolioBtn" href="../index.html#product-showcase">返回作品集</a>
+        <button class="ghost-btn theme-toggle-btn" id="themeToggleBtn" type="button" aria-pressed="false">深色</button>
+        <button class="ghost-btn danger-btn" id="resetBtn" type="button">重置流程</button>
+        <button class="primary-btn" id="quickRunBtn" type="button">生成选题</button>
+      </div>
+    </header>
+    <div class="modal-backdrop" id="configBackdrop" hidden></div>
+
+    <main class="workspace">
+      <aside class="step-sidebar" aria-label="流程步骤">
+        <div class="sidebar-head">
+          <span>生产流程</span>
+          <strong id="stepCounter">1 / 5</strong>
+        </div>
+        <nav class="step-list" id="stepList"></nav>
+      </aside>
+
+      <section class="stage-panel" aria-live="polite">
+        <div class="stage-head">
+          <div>
+            <p class="eyebrow" id="stageEyebrow">步骤 01</p>
+            <h2 id="stageTitle">行业与提示词</h2>
+          </div>
+          <span class="stage-pill" id="stagePill">准备中</span>
+        </div>
+
+        <div class="stage-content">
+          <section class="step-view" data-view="config" role="dialog" aria-modal="true" aria-labelledby="configDialogTitle">
+            <div class="section-toolbar">
+              <div>
+                <h3 id="configDialogTitle">配置中心</h3>
+                <p>支持导出/导入完整配置 JSON 模板。当前为脱敏演示环境，表单内均为占位演示配置，无真实后端请求。</p>
+              </div>
+              <div class="toolbar-actions">
+                <input id="companyConfigFileInput" type="file" accept="application/json,.json" hidden />
+                <button class="ghost-btn" id="importCompanyConfigBtn" type="button">导入配置</button>
+                <button class="ghost-btn" id="exportCompanyConfigBtn" type="button">导出配置</button>
+                <button class="primary-btn" id="saveConfigBtn" type="button">保存配置</button>
+                <button class="ghost-btn" id="closeConfigBtn" type="button">关闭</button>
+              </div>
+            </div>
+            <div class="config-sections">
+              <section class="config-section">
+                <div class="config-section-head">
+                  <div>
+                    <h4>基础模型</h4>
+                    <p>用于选题、文案、封面、PPT 和德鲁克插画生图。</p>
+                  </div>
+                </div>
+                <div class="form-grid config-grid">
+                  <label class="field-card">
+                    <span>LLM baseUrl</span>
+                    <input id="configLlmBaseUrl" placeholder="例如：https://api.example.com/v1" />
+                    <small>用于生成选题和文案。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>LLM API Key</span>
+                    <input id="configLlmApiKey" type="password" placeholder="填写自己的 Key" />
+                    <small>只保存到本地 data/config.json。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>LLM model</span>
+                    <input id="configLlmModel" placeholder="例如：gpt-4.1 或你的模型名" />
+                    <small>需要和 baseUrl 对应。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>图片模型 baseUrl</span>
+                    <input id="configImageBaseUrl" placeholder="用于封面、PPT 生图" />
+                    <small>PPT 和德鲁克插画会用到。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>图片模型 API Key</span>
+                    <input id="configImageApiKey" type="password" placeholder="填写图片模型 Key" />
+                    <small>只保存在本地。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>图片模型 model</span>
+                    <input id="configImageModel" placeholder="例如：gpt-image-2" />
+                    <small>普通生图模型。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>PPT 图片模型</span>
+                    <input id="configImagePptModel" placeholder="不填则使用图片模型 model" />
+                    <small>PPT 单独指定时填写。</small>
+                  </label>
+                </div>
+              </section>
+
+              <section class="config-section">
+                <div class="config-section-head">
+                  <div>
+                    <h4>AI 精剪接口</h4>
+                    <p>口播 AI 精剪专用，和基础 LLM 配置相互独立。</p>
+                  </div>
+                </div>
+                <div class="form-grid config-grid">
+                  <label class="field-card">
+                    <span>接口地址</span>
+                    <input id="configAiEditBaseUrl" placeholder="例如：https://api.example.com" />
+                    <small>系统会自动拼接对话和转写接口路径。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>API Key</span>
+                    <input id="configAiEditApiKey" type="password" placeholder="填写 AI 精剪接口 Key" />
+                    <small>只保存到本地 data/config.json。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>对话模型</span>
+                    <input id="configAiEditChatModel" placeholder="填写对话模型名" />
+                    <small>用于 AI 精剪分析。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>转写模型</span>
+                    <input id="configAiEditTranscriptionModel" placeholder="填写语音转写模型名" />
+                    <small>用于音频转写。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>转写接口地址（可选）</span>
+                    <input id="configAiEditTranscriptionUrl" placeholder="例如：https://api.example.com/v1/audio/transcriptions" />
+                    <small>填写完整转写地址；留空时沿用接口地址自动拼接。</small>
+                  </label>
+                  <div class="field-card">
+                    <span>连接检查</span>
+                    <button class="ghost-btn" id="testAiEditConfigBtn" type="button">测试连接</button>
+                    <small id="aiEditConfigTestStatus">尚未测试连接。</small>
+                  </div>
+                </div>
+              </section>
+
+              <section class="config-section">
+                <div class="config-section-head">
+                  <div>
+                    <h4>RunningHub</h4>
+                    <p>用于口播、PPT、德鲁克视频工作流提交。</p>
+                  </div>
+                </div>
+                <div class="form-grid config-grid">
+                  <label class="field-card">
+                    <span>RunningHub 账号</span>
+                    <select id="configRunninghubAccount"></select>
+                    <small>切换后会同步这个账号的 Key、并发，并刷新当前任务数。</small>
+                  </label>
+                  <div class="field-card">
+                    <span>参与任务</span>
+                    <label class="knowledge-toggle">
+                      <input id="configRunninghubEnabled" type="checkbox" checked />
+                      <span>允许该账号接收新任务</span>
+                    </label>
+                    <small id="configRunninghubEnabledHint">参与任务</small>
+                  </div>
+                  <label class="field-card">
+                    <span>RunningHub API Key</span>
+                    <input id="configRunninghubApiKey" type="password" placeholder="用于视频生成" />
+                    <small>口播、德鲁克、PPT 都会用到。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>RunningHub 并发</span>
+                    <input id="configRunninghubConcurrency" type="number" min="1" max="5" value="1" />
+                    <small>建议先用 1，稳定后再提高。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>RH 最高并发</span>
+                    <input id="configRhAudioConcurrency" type="number" min="1" max="15" value="4" />
+                    <small>所有视频形式共用的 RH 总并发，建议先用 4。</small>
+                  </label>
+                  <div class="field-card">
+                    <span>当前任务数</span>
+                    <div class="task-count-row">
+                      <input id="configRunninghubTaskCount" readonly value="--" aria-label="当前任务数" />
+                      <button class="ghost-btn" id="configRunninghubTaskRefreshBtn" type="button">刷新</button>
+                    </div>
+                    <small id="configRunninghubTaskCountHint">选择 RunningHub 账号后自动查询。</small>
+                  </div>
+                </div>
+              </section>
+
+              <section class="config-section">
+                <div class="config-section-head">
+                  <div>
+                    <h4>德鲁克配音工作流</h4>
+                    <p>当前用于：德鲁克插画视频配音。</p>
+                  </div>
+                </div>
+                <div class="form-grid config-grid">
+                  <label class="field-card">
+                    <span>RH 工作流 ID</span>
+                    <input id="configDruckerAudioWorkflowId" placeholder="例如：demo-workflow-1024001" />
+                    <small>新应用节点没变时，通常只改这里。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>任务类型</span>
+                    <select id="configDruckerAudioTaskType">
+                      <option value="ai_app">ai_app</option>
+                      <option value="workflow">workflow</option>
+                    </select>
+                    <small>RunningHub 应用一般填 ai_app。</small>
+                  </label>
+                </div>
+                <details class="config-advanced">
+                  <summary>
+                    <span>高级参数</span>
+                    <small>只有新 RH 应用节点变化时才需要改。</small>
+                  </summary>
+                  <div class="form-grid config-grid">
+                    <label class="field-card">
+                      <span>文案节点 ID</span>
+                      <input id="configDruckerAudioTextNodeId" placeholder="例如：6" />
+                      <small>把视频文案填进哪个节点。</small>
+                    </label>
+                    <label class="field-card">
+                      <span>文案字段名</span>
+                      <input id="configDruckerAudioTextFieldName" placeholder="例如：prompt" />
+                      <small>通常是 prompt。</small>
+                    </label>
+                    <label class="field-card">
+                      <span>参考音频节点 ID</span>
+                      <input id="configDruckerAudioAudioNodeId" placeholder="例如：2" />
+                      <small>把参考音频填进哪个节点。</small>
+                    </label>
+                    <label class="field-card">
+                      <span>参考音频字段名</span>
+                      <input id="configDruckerAudioAudioFieldName" placeholder="例如：audio" />
+                      <small>通常是 audio。</small>
+                    </label>
+                  </div>
+                </details>
+              </section>
+
+              <section class="config-section">
+                <div class="config-section-head">
+                  <div>
+                    <h4>字幕/语音识别</h4>
+                    <p>主要用于德鲁克字幕识别和字幕配置。</p>
+                  </div>
+                </div>
+                <div class="form-grid config-grid">
+                  <label class="field-card">
+                    <span>字幕 App ID</span>
+                    <input id="configVoiceAppId" placeholder="字幕/语音识别配置" />
+                    <small>德鲁克字幕需要。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>字幕 Access Token</span>
+                    <input id="configVoiceAccessToken" type="password" placeholder="字幕 Token" />
+                    <small>只保存在本地。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>语音/字幕模型</span>
+                    <input id="configVoiceModel" placeholder="可选" />
+                    <small>按你的服务商填写。</small>
+                  </label>
+                </div>
+              </section>
+            </div>
+            <div class="inline-status" id="configStatus">尚未读取配置。</div>
+          </section>
+
+          <section class="step-view analytics-view" data-view="analytics">
+            <div class="analytics-page" id="analyticsPage">
+              <header class="analytics-header">
+                <div>
+                  <p class="analytics-kicker">数据中心</p>
+                  <h3>数据分析</h3>
+                  <p>查看账号整体表现、作品数据和采集状态，支持多个账号分别筛选。</p>
+                </div>
+                <div class="analytics-header-actions">
+                  <button class="ghost-btn" id="analyticsAddAccountBtn" type="button">添加账号</button>
+                  <button class="primary-btn" id="analyticsRefreshBtn" type="button">立即采集</button>
+                  <button class="ghost-btn" id="analyticsExportBtn" type="button">导出数据</button>
+                </div>
+              </header>
+
+              <section class="analytics-status-bar is-checking" id="analyticsCollectorStatus" aria-live="polite">
+                <div class="analytics-status-main">
+                  <span class="analytics-status-dot" aria-hidden="true"></span>
+                  <div>
+                    <strong id="analyticsCollectorStatusTitle">正在检查共享采集账号</strong>
+                    <p id="analyticsCollectorStatusDetail">正在读取最近登录和采集状态。</p>
+                  </div>
+                </div>
+                <div class="analytics-status-meta" id="analyticsCollectorStatusMeta"></div>
+                <div class="analytics-status-actions">
+                  <button class="ghost-btn" id="analyticsGuideToggleBtn" type="button">查看使用步骤</button>
+                  <button class="ghost-btn" id="analyticsCollectorLoginBtn" type="button">重新扫码</button>
+                </div>
+              </section>
+
+              <div class="analytics-notice is-info" id="analyticsNotice" role="status" hidden>
+                <span class="analytics-notice-dot"></span>
+                <div>
+                  <strong id="analyticsNoticeTitle">操作提示</strong>
+                  <p id="analyticsNoticeDetail"></p>
+                </div>
+              </div>
+
+              <section class="analytics-onboarding" id="analyticsOnboarding" aria-labelledby="analyticsOnboardingTitle" hidden>
+                <div class="analytics-onboarding-head">
+                  <div>
+                    <p class="analytics-kicker">首次使用</p>
+                    <h4 id="analyticsOnboardingTitle">按下面 4 步开始查看数据</h4>
+                    <p>添加第一个账号后会自动进入扫码和采集，不需要重复设置。</p>
+                  </div>
+                  <button class="ghost-btn" id="analyticsOnboardingCloseBtn" type="button">收起步骤</button>
+                </div>
+                <ol class="analytics-onboarding-steps">
+                  <li data-onboarding-step="account"><span>1</span><div><strong>添加账号</strong><small>填写抖音主页链接</small></div></li>
+                  <li data-onboarding-step="login"><span>2</span><div><strong>扫码登录</strong><small>手机确认后页面会提示成功</small></div></li>
+                  <li data-onboarding-step="collect"><span>3</span><div><strong>自动采集</strong><small>采集过程可在任务页查看</small></div></li>
+                  <li data-onboarding-step="view"><span>4</span><div><strong>查看数据</strong><small>按账号筛选总览和作品</small></div></li>
+                </ol>
+                <div class="analytics-onboarding-actions">
+                  <button class="primary-btn" id="analyticsOnboardingPrimaryBtn" type="button">添加第一个账号</button>
+                  <span id="analyticsOnboardingHint">账号保存后会自动打开登录窗口。</span>
+                </div>
+              </section>
+
+              <nav class="analytics-tabs" aria-label="数据分析页面">
+                <button class="is-active" type="button" data-analytics-tab="overview">账号总览</button>
+                <button type="button" data-analytics-tab="videos">作品明细</button>
+                <button type="button" data-analytics-tab="compare">账号对比</button>
+                <button type="button" data-analytics-tab="jobs">采集任务</button>
+                <button type="button" data-analytics-tab="rules">采集规则</button>
+              </nav>
+
+              <div class="analytics-tab-panel is-active" data-analytics-panel="overview">
+                <section class="analytics-toolbar" aria-label="账号总览筛选">
+                  <label>
+                    <span>查看账号</span>
+                    <div class="analytics-account-picker" id="analyticsAccountPicker">
+                      <button class="analytics-picker-trigger" id="analyticsAccountPickerBtn" type="button" aria-expanded="false">全部自己的账号</button>
+                      <div class="analytics-account-menu" id="analyticsAccountSelect" hidden></div>
+                    </div>
+                  </label>
+                  <label>
+                    <span>查看周期</span>
+                    <select id="analyticsRangeSelect">
+                      <option value="7">近 7 天</option>
+                      <option value="30" selected>近 30 天</option>
+                      <option value="90">近 90 天</option>
+                      <option value="365">近 1 年</option>
+                    </select>
+                  </label>
+                  <button class="ghost-btn" id="analyticsManageAccountBtn" type="button">管理账号</button>
+                </section>
+                <div class="analytics-metric-grid" id="analyticsMetricGrid"></div>
+                <div class="analytics-main-grid">
+                  <section class="analytics-card analytics-chart-card">
+                    <div class="analytics-card-head"><div><h4>近 30 天数据趋势</h4><p>仅统计成功获取的互动指标。</p></div></div>
+                    <div class="analytics-chart" id="analyticsTrendChart"></div>
+                  </section>
+                  <section class="analytics-card analytics-account-card">
+                    <div class="analytics-card-head"><div><h4>账号表现</h4><p>按当前查看周期汇总。</p></div></div>
+                    <div class="analytics-account-performance" id="analyticsAccountPerformance"></div>
+                    <div class="analytics-card-subhead"><strong>经营提示</strong><span>根据真实数据生成</span></div>
+                    <div id="analyticsInsights"></div>
+                  </section>
+                </div>
+                <section class="analytics-card">
+                  <div class="analytics-card-head"><div><h4>热门作品 TOP 10</h4><p>缺失指标会显示“未获取”。</p></div></div>
+                  <div class="analytics-table-wrap" id="analyticsTopVideos"></div>
+                </section>
+              </div>
+
+              <div class="analytics-tab-panel" data-analytics-panel="videos">
+                <section class="analytics-card">
+                  <div class="analytics-filter-row">
+                    <label class="analytics-filter-field analytics-video-account-field"><span>查看账号</span><select id="analyticsVideoAccountSelect" aria-label="选择作品所属账号"></select></label>
+                    <label class="analytics-filter-field"><span>标题关键词</span><input id="analyticsVideoKeyword" placeholder="搜索标题或文案" /></label>
+                    <label class="analytics-filter-field"><span>作品类型</span><input id="analyticsVideoTypeFilter" placeholder="例如：口播" /></label>
+                    <label class="analytics-filter-field"><span>排序方式</span><select id="analyticsVideoSort"><option value="published">按发布时间</option><option value="likes">按点赞</option><option value="interactions">按互动</option></select></label>
+                    <button class="ghost-btn" id="analyticsVideoSearchBtn" type="button">筛选</button>
+                  </div>
+                  <p class="analytics-filter-result" id="analyticsVideoFilterResult">正在读取作品明细。</p>
+                  <div class="analytics-table-wrap" id="analyticsVideoTable"></div>
+                  <div class="analytics-pagination" id="analyticsPagination"></div>
+                </section>
+              </div>
+
+              <div class="analytics-tab-panel" data-analytics-panel="compare">
+                <section class="analytics-card">
+                  <div class="analytics-card-head"><div><h4>可选账号对比</h4><p>自己的账号和对标账号都可以选择，最多 5 个；不选择也不影响日常查看。</p></div></div>
+                  <div class="analytics-compare-picker" id="analyticsComparePicker"></div>
+                  <button class="primary-btn" id="analyticsCompareBtn" type="button">开始对比</button>
+                </section>
+                <div class="analytics-compare-grid" id="analyticsCompareResult"></div>
+              </div>
+
+              <div class="analytics-tab-panel" data-analytics-panel="jobs">
+                <section class="analytics-card">
+                  <div class="analytics-card-head"><div><h4>采集任务</h4><p>查看等待中、采集中、成功和失败记录。</p></div><button class="ghost-btn" id="analyticsJobsRefreshBtn" type="button">刷新</button></div>
+                  <div id="analyticsJobsList"></div>
+                </section>
+              </div>
+
+              <div class="analytics-tab-panel" data-analytics-panel="rules">
+                <section class="analytics-rules-guide" aria-labelledby="analyticsRulesGuideTitle">
+                  <div class="analytics-rules-guide-icon" aria-hidden="true">?</div>
+                  <div>
+                    <h4 id="analyticsRulesGuideTitle">第一次使用，先看这里</h4>
+                    <p>添加账号后，点击页面上方的“重新扫码”；手机确认后显示“扫码成功”，系统就会按下面的自动规则采集账号数据。</p>
+                  </div>
+                  <ol class="analytics-rules-guide-steps">
+                    <li><b>1</b>添加账号</li>
+                    <li><b>2</b>扫码登录</li>
+                    <li><b>3</b>自动采集</li>
+                  </ol>
+                </section>
+
+                <section class="analytics-rules-card">
+                  <div class="analytics-rules-card-head">
+                    <div><h4>每日自动采集</h4><p>适合日常更新。系统每天自动处理，不需要反复点击“立即采集”。</p></div>
+                    <span>所有启用账号共用一次</span>
+                  </div>
+                  <section class="analytics-collection-rule analytics-rules-auto" aria-label="自动采集规则">
+                    <div class="analytics-collection-rule-copy">
+                      <strong>自动采集规则</strong>
+                      <p id="analyticsCollectionScheduleSummary">正在读取自动采集规则。</p>
+                    </div>
+                    <label class="analytics-collection-time-field">
+                      <span>每日时间</span>
+                      <input id="analyticsCollectionTime" type="time" value="00:30" />
+                    </label>
+                    <div class="analytics-collection-time-actions">
+                      <button class="ghost-btn" id="analyticsSaveCollectionTimeBtn" type="button">保存自动时间</button>
+                      <span class="analytics-collection-time-status" id="analyticsCollectionTimeStatus" role="status" aria-live="polite"></span>
+                    </div>
+                  </section>
+                  <p class="analytics-rules-success-hint">保存后从明天开始生效，今天不会额外重复采集。</p>
+                </section>
+
+                <section class="analytics-rules-card analytics-rules-manual-grid">
+                  <div class="analytics-rules-manual-help">
+                    <h4>需要马上采集？</h4>
+                    <p>点击页面上方“立即采集全部 N 个账号”；只选择部分账号时，按钮会改为“立即采集所选 N 个账号”。进度会显示在“采集任务”。</p>
+                    <button class="ghost-btn" id="analyticsRulesJobsBtn" type="button">查看采集任务</button>
+                  </div>
+                  <section class="analytics-rules-manual-settings" aria-label="手动采集设置">
+                    <div class="analytics-collection-rule-copy">
+                      <strong>手动采集范围</strong>
+                      <p>添加账号或立即采集时使用以下范围；不会改变每日自动采集。</p>
+                    </div>
+                    <div class="analytics-rules-manual-controls">
+                      <label>
+                        <span>采集范围</span>
+                        <select id="analyticsCollectionRange">
+                          <option value="30d">近 30 天</option>
+                          <option value="90d">近 90 天</option>
+                          <option value="365d" selected>近 1 年（推荐）</option>
+                          <option value="all">全部历史</option>
+                          <option value="custom">自定义日期</option>
+                        </select>
+                      </label>
+                      <div class="analytics-custom-range" id="analyticsCustomRange" hidden>
+                        <label><span>开始日期</span><input id="analyticsCollectionStartDate" type="date" /></label>
+                        <label><span>结束日期</span><input id="analyticsCollectionEndDate" type="date" /></label>
+                      </div>
+                      <label class="analytics-incremental-option">
+                        <input id="analyticsIncremental" type="checkbox" checked />
+                        <span>有历史数据时只增量更新（重叠 2 天）</span>
+                      </label>
+                      <div class="analytics-collection-settings-actions">
+                        <button class="ghost-btn" id="analyticsSaveCollectionSettingsBtn" type="button">保存手动设置</button>
+                        <span id="analyticsCollectionSettingsStatus" role="status" aria-live="polite"></span>
+                      </div>
+                    </div>
+                  </section>
+                </section>
+
+                <section class="analytics-rules-rescan">
+                  <strong>什么时候需要重新扫码？</strong>
+                  <p>状态条提示登录失效，或采集任务显示登录失败时，再点击页面上方“重新扫码”。重新扫码不会删除已经采集到的历史数据。</p>
+                </section>
+              </div>
+
+              <div class="analytics-modal-host" id="analyticsModalHost"></div>
+            </div>
+          </section>
+
+          <section class="step-view is-active" data-view="brief">
+            <div class="brief-hero">
+              <div>
+                <h3>先填写内容方向，再选择 AI 参考什么资料</h3>
+                <p>普通用户填写行业、数量、风格和字数；热点参考和本地资料需要时再展开，不使用也可以直接生成。</p>
+              </div>
+            </div>
+
+            <section class="brief-card" aria-labelledby="briefBasicTitle">
+              <div class="brief-card-head">
+                <div>
+                  <h3 id="briefBasicTitle">基础输入</h3>
+                  <p>这一步只让用户说清楚要做什么内容。</p>
+                </div>
+                <button class="primary-btn" id="confirmIndustryBtn" type="button">生成选题</button>
+              </div>
+              <div class="form-grid">
+                <label class="field-card wide">
+                  <span>行业或主题</span>
+                  <input id="industryInput" value="财税合规" placeholder="例如：财税合规、香港工商、跨境电商" />
+                  <small>例如：跨境电商、香港银行卡、企业合规。</small>
+                </label>
+
+                <label class="field-card">
+                  <span>选题数量</span>
+                  <input id="topicCountInput" type="number" min="1" max="30" value="5" />
+                  <small>默认生成 5 个选题。</small>
+                </label>
+
+                <label class="field-card">
+                  <span>文案风格</span>
+                  <input id="scriptStyleInput" value="" placeholder="例如：短视频口播、知识讲解、强观点" />
+                  <small>影响文案表达方式。</small>
+                </label>
+                <label class="field-card">
+                  <span>文案字数</span>
+                  <input id="scriptLengthInput" value="300字" />
+                  <small>例如：300字、500字、800字。</small>
+                </label>
+              </div>
+            </section>
+
+            <details class="content-reference-panel">
+              <summary>
+                <div>
+                  <h3>内容参考</h3>
+                  <p>这些是 AI 生成时可以参考的资料。用户可以开关、抓取和查看结果，不用理解底层配置。</p>
+                </div>
+              </summary>
+
+              <section class="hotspot-panel" aria-labelledby="hotspotPanelTitle">
+                <div class="hotspot-panel-head">
+                  <div>
+                    <h3 id="hotspotPanelTitle">热点参考</h3>
+                    <p>生成选题时可以参考最新热点；不开启也不影响手动生成。</p>
+                  </div>
+                  <div class="reference-actions">
+                    <label class="hotspot-toggle">
+                      <input id="hotspotAutoInput" type="checkbox" />
+                      <span>生成选题前自动抓取</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="hotspot-action-row">
+                  <label class="hotspot-count-control">
+                    <span>数量</span>
+                    <input id="hotspotCountInput" type="number" min="3" max="20" value="10" />
+                  </label>
+                  <button class="primary-btn" id="fetchHotspotsBtn" type="button">抓取热点</button>
+                  <button class="ghost-btn" id="clearHotspotsBtn" type="button">清空热点</button>
+                  <span id="hotspotSourceText">来源：今日热榜综合</span>
+                </div>
+                <div class="inline-status" id="hotspotStatus">尚未抓取热点；不影响手动生成。</div>
+                <div id="hotspotList" class="hotspot-list" hidden></div>
+              </section>
+
+              <section class="benchmark-reference-panel" aria-labelledby="benchmarkReferenceTitle">
+                <div class="benchmark-reference-head">
+                  <div>
+                    <h3 id="benchmarkReferenceTitle">对标账号参考</h3>
+                    <p>使用已采集的对标账号内容，直接生成主流程候选选题。</p>
+                  </div>
+                  <div class="reference-actions">
+                    <label class="benchmark-reference-toggle">
+                      <input id="benchmarkReferenceAllInput" type="checkbox" />
+                      <span>使用全部历史数据</span>
+                    </label>
+                  </div>
+                </div>
+                <details class="benchmark-manager-panel" open>
+                  <summary>
+                    <strong>管理对标账号</strong>
+                    <span>添加账号、导入表格、采集视频数据。</span>
+                  </summary>
+                  <div class="benchmark-manager-form">
+                    <label>
+                      <span>平台</span>
+                      <select id="benchmarkPlatformInput">
+                        <option value="douyin">抖音</option>
+                        <option value="xhs">小红书</option>
+                        <option value="wxsph">视频号</option>
+                      </select>
+                    </label>
+                    <label>
+                      <span>账号名称</span>
+                      <input id="benchmarkNameInput" placeholder="例如：财税账号A" />
+                    </label>
+                    <label class="wide">
+                      <span>主页链接或视频链接</span>
+                      <input id="benchmarkUrlInput" placeholder="粘贴对标账号主页，或一个/多个视频链接" />
+                    </label>
+                    <button class="primary-btn" id="addBenchmarkAccountBtn" type="button">添加账号</button>
+                    <input id="benchmarkAccountFileInput" type="file" accept=".xlsx,.csv" hidden />
+                    <button class="ghost-btn" id="importBenchmarkAccountsBtn" type="button">导入账号表格</button>
+                  </div>
+                  <div id="benchmarkAccountList" class="benchmark-account-list">
+                    <div class="empty-state">正在读取对标账号...</div>
+                  </div>
+                </details>
+                <div class="benchmark-reference-row">
+                  <button class="primary-btn" id="generateBenchmarkTopicsBtn" type="button">根据对标账号生成选题</button>
+                  <span id="benchmarkReferenceMeta">默认使用最近 7 天对标数据</span>
+                </div>
+                <div class="inline-status" id="benchmarkReferenceStatus">正在读取对标账号数据状态...</div>
+              </section>
+
+              <section class="knowledge-panel" aria-labelledby="knowledgePanelTitle">
+                <div class="knowledge-panel-head">
+                  <div>
+                    <h3 id="knowledgePanelTitle">本地资料</h3>
+                    <p>选择资料库后，生成选题和文案时可以参考这些资料。</p>
+                  </div>
+                  <div class="reference-actions">
+                    <label class="knowledge-toggle">
+                      <input id="knowledgeTopicEnabledInput" type="checkbox" />
+                      <span>选题参考</span>
+                    </label>
+                    <label class="knowledge-toggle">
+                      <input id="knowledgeScriptEnabledInput" type="checkbox" />
+                      <span>文案参考</span>
+                    </label>
+                    <label class="knowledge-toggle">
+                      <input id="knowledgeEnhancedInput" type="checkbox" />
+                      <span>深度检索</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="knowledge-path-row">
+                  <input id="knowledgePathInput" placeholder="请选择一个本地知识库文件夹" />
+                  <button class="ghost-btn" id="selectKnowledgePathBtn" type="button">选择资料库</button>
+                  <button class="primary-btn" id="indexKnowledgeBtn" type="button">建立/更新索引</button>
+                  <button class="ghost-btn" id="clearKnowledgeBtn" type="button">清空索引</button>
+                </div>
+                <div class="knowledge-test-row">
+                  <input id="knowledgeTestInput" placeholder="输入一句话测试会命中哪些资料，例如：跨境电商卖家税务合规要点" />
+                  <button class="ghost-btn" id="testKnowledgeBtn" type="button">测试检索</button>
+                </div>
+                <div class="inline-status" id="knowledgeStatus">知识库未启用，不会影响当前生成。</div>
+                <div class="knowledge-test-result" id="knowledgeTestResult" hidden></div>
+              </section>
+            </details>
+
+            <details class="prompt-settings-panel">
+              <summary>
+                <div>
+                  <h3>提示词设置</h3>
+                  <p>普通用户不需要直接修改提示词；需要时再展开调整选题和文案模板。</p>
+                </div>
+              </summary>
+              <div class="prompt-grid">
+                <label class="prompt-card">
+                  <span>选题提示词工程</span>
+                  <textarea id="topicPromptInput"></textarea>
+                </label>
+                <label class="prompt-card">
+                  <span>文案提示词工程</span>
+                  <textarea id="scriptPromptInput"></textarea>
+                </label>
+              </div>
+              <div class="prompt-actions">
+                <button class="ghost-btn" id="savePromptsBtn" type="button">保存提示词模板</button>
+                <span>每个模板必须且只需要一个变量：{{user_input}}</span>
+              </div>
+            </details>
+          </section>
+
+          <section class="step-view" data-view="topics">
+            <div class="topics-flow-hero">
+              <div>
+                <h3>先选题，再生成文案</h3>
+                <p>左边确认要继续的选题，右边检查和修改文案。文案确认后，再发送到视频生成。</p>
+              </div>
+              <span class="status-pill" id="topicsSelectionStatus">尚未选择选题</span>
+            </div>
+
+            <div class="topics-next-panel">
+              <div>
+                <strong>下一步：发送到视频生成</strong>
+                <span>确认文案没问题后，选择视频形式并发送到第 3 步。</span>
+              </div>
+              <select class="send-video-type-select" id="sendVideoTypeSelect" aria-label="选择视频形式"></select>
+              <button class="primary-btn" id="sendToVideoBtn" type="button" disabled>发送到视频生成</button>
+            </div>
+
+            <div class="copywriting-work-grid">
+              <section class="copywriting-panel topic-selection-panel">
+                <div class="copywriting-panel-head">
+                  <div>
+                    <h3>候选选题</h3>
+                    <p>勾选要继续生成文案的选题。</p>
+                  </div>
+                  <button class="ghost-btn" id="generateTopicsBtn" type="button">重新生成选题</button>
+                </div>
+                <div class="topic-grid" id="topicGrid"></div>
+              </section>
+
+              <section class="copywriting-panel script-draft-panel">
+                <div class="copywriting-panel-head">
+                  <div>
+                    <h3>文案成稿</h3>
+                    <p>生成后可以直接修改，不满意可以重新生成。</p>
+                  </div>
+                  <button class="primary-btn" id="generateScriptsBtn" type="button">生成文案</button>
+                </div>
+                <div class="script-list" id="scriptList"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="step-view" data-view="video">
+            <div class="section-toolbar">
+              <div>
+                <h3>视频生成</h3>
+                <p>先选择视频形式，确认当前文案和参数，再开始生成；批量项目单独进入，不和单条生成混在一起。</p>
+              </div>
+              <div class="toolbar-actions">
+                <button class="workspace-tab is-active" id="videoSingleTabBtn" data-video-workspace="single" type="button">生成视频</button>
+                <button class="workspace-tab" id="videoQueueTabBtn" data-video-workspace="queue" type="button">批量项目</button>
+              </div>
+            </div>
+            <div class="video-single-workspace" id="videoSingleWorkspace">
+              <div class="video-generation-status-slot" id="videoGenerationStatusStrip"></div>
+              <div class="video-mode-selector" id="videoModeSelector"></div>
+              <div class="video-mode-panel" id="videoModePanel"></div>
+              <div class="video-table" id="videoTable"></div>
+            </div>
+            <section class="project-queue-panel" id="projectQueuePanel">
+              <div class="section-toolbar">
+                <div>
+                  <h3>批量项目</h3>
+                  <p>把当前视频生成配置保存成项目，再按队列逐个生成。</p>
+                </div>
+                <span class="state-badge waiting" id="queueStatusBadge">未开始</span>
+              </div>
+              <div class="queue-control-grid">
+                <label class="field-card queue-name-card">
+                  <span>项目名</span>
+                  <input id="queueProjectName" placeholder="例如 口播-香港银行卡" />
+                </label>
+                <div class="queue-button-row">
+                  <button class="ghost-btn" id="queueSaveProjectBtn" type="button">保存项目</button>
+                  <button class="primary-btn" id="queueStartBtn" type="button">开始队列</button>
+                </div>
+                <label class="field-card queue-time-card">
+                  <span>定时开始</span>
+                  <input id="queueScheduleAt" type="datetime-local" />
+                </label>
+                <div class="queue-button-row">
+                  <button class="ghost-btn" id="queueScheduleBtn" type="button">设置定时</button>
+                  <button class="ghost-btn" id="queueCancelScheduleBtn" type="button" hidden>取消定时</button>
+                </div>
+              </div>
+              <p class="queue-hint" id="queueHint">定时开始需保持本页打开。</p>
+              <div class="queue-list" id="queueList"></div>
+            </section>
+          </section>
+
+          <section class="step-view" data-view="publish">
+            <div class="section-toolbar">
+              <div>
+                <h3>发布设置</h3>
+                <p>先选视频和抖音账号，再生成标题、简介、标签和双封面；确认后再提交发布。</p>
+              </div>
+              <span class="stage-pill is-safe">需授权</span>
+            </div>
+            <div class="publish-account-visible-summary" id="publishAccountVisibleSummary"></div>
+            <details class="publish-account-center publish-account-drawer">
+              <summary>
+                <div>
+                  <strong>账号授权和管理</strong>
+                  <span>已授权账号会在下方“发布账号”里直接选择；需要登录或管理账号时再展开。</span>
+                </div>
+                <em>展开</em>
+              </summary>
+              <div class="publish-account-layout">
+                <section class="publish-account-manager">
+                  <div class="publish-account-toolbar">
+                    <div class="publish-account-toolbar-title">
+                      <h4>账号列表</h4>
+                      <p>管理授权、登录和发布账号。</p>
+                    </div>
+                    <div class="publish-account-toolbar-controls">
+                      <div class="publish-filter-group" id="publishPlatformFilter">
+                        <button class="is-active" type="button" data-publish-platform-filter="all">全部</button>
+                        <button type="button" data-publish-platform-filter="douyin">抖音</button>
+                        <button type="button" data-publish-platform-filter="xhs">小红书</button>
+                        <button type="button" data-publish-platform-filter="wxsph">视频号</button>
+                      </div>
+                      <div class="publish-filter-group" id="publishStatusFilter">
+                        <button class="is-active" type="button" data-publish-status-filter="all">全部状态</button>
+                        <button type="button" data-publish-status-filter="ready">已授权</button>
+                        <button type="button" data-publish-status-filter="pending">待处理</button>
+                        <button type="button" data-publish-status-filter="disabled">已停用</button>
+                      </div>
+                      <label class="publish-account-search">
+                        <span>搜索</span>
+                        <input id="publishAccountSearchInput" type="search" placeholder="账号名称或账号ID" />
+                      </label>
+                    </div>
+                  </div>
+                  <details class="publish-account-entry-drawer">
+                    <summary>
+                      <span>添加/导入账号</span>
+                      <small>第一次配置或新增账号时再打开</small>
+                    </summary>
+                    <div class="publish-account-entry-grid">
+                      <section class="publish-account-import">
+                        <div>
+                          <h4>批量导入账号</h4>
+                          <p>每行一个账号：平台,账号名称,账号ID</p>
+                        </div>
+                        <textarea id="publishAccountBulkInput" rows="5" placeholder="抖音,财税1号,douyin_01&#10;小红书,矩阵1号,xhs_01&#10;视频号,视频号1号,wxsph_01"></textarea>
+                        <div class="publish-actions compact">
+                          <button class="ghost-btn" id="importPublishAccountsBtn" type="button">批量导入</button>
+                        </div>
+                      </section>
+                      <section class="publish-account-form">
+                        <div>
+                          <h4>添加单个账号</h4>
+                          <p>账号 ID 建议使用英文、数字或下划线，方便后续区分。</p>
+                        </div>
+                        <label>
+                          <span>平台</span>
+                          <select id="publishAccountPlatform">
+                            <option value="douyin">抖音</option>
+                            <option value="xhs">小红书</option>
+                            <option value="wxsph">视频号</option>
+                          </select>
+                        </label>
+                        <label>
+                          <span>账号名称</span>
+                          <input id="publishAccountName" type="text" placeholder="例如：抖音 2 号" />
+                        </label>
+                        <label>
+                          <span>账号 ID</span>
+                          <input id="publishAccountId" type="text" placeholder="例如 douyin_02" />
+                        </label>
+                        <button class="ghost-btn" id="addPublishAccountBtn" type="button">添加账号</button>
+                      </section>
+                    </div>
+                  </details>
+                  <div class="auth-grid publish-account-list" id="publishAuthGrid"></div>
+                </section>
+                <aside class="publish-account-side">
+                  <section class="publish-login-guide">
+                    <div class="publish-login-guide-head">
+                      <div>
+                        <h4>登录向导</h4>
+                        <p id="loginGuideSummary">按顺序登录账号，避免打开多个窗口后混乱。</p>
+                      </div>
+                      <span class="stage-pill" id="loginGuideProgress">0 / 0</span>
+                    </div>
+                    <div class="login-guide-current" id="loginGuideCurrent">暂无待登录账号</div>
+                    <div class="login-guide-steps">
+                      <span>1. 打开当前账号登录</span>
+                      <span>2. 完成平台扫码或确认</span>
+                      <span>3. 刷新状态后继续下一个</span>
+                    </div>
+                    <div class="publish-actions compact">
+                      <button class="ghost-btn" id="loginGuideStartBtn" type="button">开始向导</button>
+                      <button class="ghost-btn" id="loginGuidePrevBtn" type="button">上一个</button>
+                      <button class="primary-btn compact-btn" id="loginGuideOpenBtn" type="button">打开登录</button>
+                      <button class="ghost-btn" id="loginGuideRefreshBtn" type="button">刷新状态</button>
+                      <button class="ghost-btn" id="loginGuideNextBtn" type="button">下一个</button>
+                    </div>
+                  </section>
+                  <section class="publish-selection-preview">
+                    <div class="publish-login-guide-head">
+                      <div>
+                        <h4>提交前确认</h4>
+                        <p>正式提交前必须能看到视频、方式、时间和目标账号。</p>
+                      </div>
+                    </div>
+                    <div class="publish-confirm-preview" id="publishSelectionPreview"></div>
+                  </section>
+                </aside>
+              </div>
+            </details>
+            <section class="publish-selected-video-card" id="publishSelectedVideoCard">
+              <div class="publish-selected-video-head">
+                <div>
+                  <span class="publish-step-kicker">第一步 · 发布对象</span>
+                  <h4>已选择的视频</h4>
+                  <p>优先从任务结果带入视频、标题和完整文案；本地上传作为备用入口。</p>
+                </div>
+                <button class="ghost-btn" id="publishSelectFromResultsMainBtn" type="button">从任务结果选择</button>
+              </div>
+              <div class="publish-selected-video-body">
+                <div class="publish-selected-video-title" id="publishSelectedVideoTitle">尚未选择可发布视频</div>
+                <div class="publish-selected-video-path" id="publishSelectedVideoPath">请先从任务结果选择已生成的视频。</div>
+                <details class="publish-source-copy-drawer" id="publishSourceCopyDrawer">
+                  <summary>查看完整来源文案</summary>
+                  <div id="publishSourceCopyPreview"></div>
+                </details>
+              </div>
+            </section>
+            <details class="publish-local-video-panel publish-object-card" id="localPublishPanel">
+              <summary>
+                <div>
+                  <span class="publish-step-kicker">第一步 · 视频来源</span>
+                  <h4>本地视频发布</h4>
+                  <p>已经做好的视频可以直接选文件，不需要先走生成视频流程。</p>
+                </div>
+                <span class="local-publish-summary-action is-closed-label">展开</span>
+                <span class="local-publish-summary-action is-open-label">收起</span>
+              </summary>
+              <div class="publish-local-video-body">
+                <div class="publish-object-overview">
+                  <div class="publish-object-thumb" aria-hidden="true">
+                    <span>▶</span>
+                  </div>
+                  <div class="publish-object-copy">
+                    <strong>待选择发布视频</strong>
+                    <span>可以从任务结果选择，也可以选择本地视频文件。</span>
+                  </div>
+                  <div class="publish-object-actions">
+                    <button class="ghost-btn" id="publishSelectFromResultsBtn" type="button">从结果选择</button>
+                  </div>
+                </div>
+                <div class="publish-flow-guide" aria-label="本地视频抖音发布流程">
+                  <div class="publish-flow-step is-strong">
+                    <strong>1</strong>
+                    <span>选本地视频</span>
+                  </div>
+                  <div class="publish-flow-step">
+                    <strong>2</strong>
+                    <span>粘贴正文</span>
+                  </div>
+                  <div class="publish-flow-step">
+                    <strong>3</strong>
+                    <span>AI 生成资料和封面</span>
+                  </div>
+                  <div class="publish-flow-step">
+                    <strong>4</strong>
+                    <span>一键执行抖音</span>
+                  </div>
+                </div>
+                <div class="publish-local-video-row">
+                  <label class="field-card local-video-path-card">
+                    <span>本地视频文件</span>
+                    <div class="local-video-path-control">
+                      <input id="localPublishVideoPathInput" type="text" placeholder="请选择或粘贴 mp4 / mov 视频路径" />
+                      <button class="ghost-btn" id="localPublishSelectVideoBtn" type="button">选择本地视频</button>
+                    </div>
+                    <small>支持 mp4、mov、avi、mkv；发布前会再次校验文件是否存在。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>本地标题（可选）</span>
+                    <input id="localPublishTitleInput" type="text" placeholder="可先留空，后面由 AI 生成抖音标题" />
+                    <small>最终会以“发布资料”里的标题为准。</small>
+                  </label>
+                </div>
+                <label class="field-card local-video-content-card">
+                  <span>视频正文 / 文案</span>
+                  <textarea id="localPublishContentInput" rows="5" placeholder="把视频文案粘贴到这里，AI 会基于它生成标题、简介、标签和封面"></textarea>
+                  <small>这里是 AI 理解视频内容的依据，建议粘贴完整文案。</small>
+                </label>
+                <details class="publish-secondary-actions">
+                  <summary>更多提交方式</summary>
+                  <div class="publish-actions local-video-actions">
+                  <button class="ghost-btn" id="localPublishAddQueueBtn" type="button">加入发布队列</button>
+                  <button class="ghost-btn" id="localPublishSubmitBtn" type="button">直接提交发布任务</button>
+                  </div>
+                </details>
+                <div class="inline-status local-video-status" id="localPublishStatus">本地视频不会自动发布；提交前会再次确认。</div>
+              </div>
+            </details>
+            <section class="publish-submit-panel publish-account-action-card">
+              <div class="publish-panel-head">
+                <div>
+                  <span class="publish-step-kicker">发布前基础设置</span>
+                  <h4>发布方式和账号</h4>
+                  <p>先选一个已授权抖音账号，再选择保存草稿、定时发布或直接发布。</p>
+                </div>
+              </div>
+              <div class="publish-grid">
+                <label class="field-card">
+                  <span>发布方式</span>
+                  <select id="publishModeSelect">
+                    <option value="draft">保存草稿</option>
+                    <option value="schedule">定时发布</option>
+                    <option value="direct">直接发布</option>
+                  </select>
+                </label>
+                <label class="field-card">
+                  <span>发布时间</span>
+                  <input id="publishTimeInput" type="datetime-local" />
+                </label>
+                <label class="field-card">
+                  <span>自动发布</span>
+                  <select id="autoPublishSelect">
+                    <option value="off">关闭</option>
+                    <option value="on">开启</option>
+                  </select>
+                </label>
+                <div class="field-card publish-target-card">
+                  <span>发布账号</span>
+                  <div class="publish-target-list" id="publishTargetList"></div>
+                  <small id="publishCapabilityHint"></small>
+                </div>
+              </div>
+              <section class="publish-meta-panel">
+                <div class="publish-panel-head compact-head">
+                  <div>
+                    <span class="publish-step-kicker">第二步 / 第三步 · AI 生成后可手动修改</span>
+                    <h4>抖音发布资料和封面</h4>
+                    <p>先用正文生成标题、标签和封面提示词；作品简介保持为空，再生成横封面 4:3 与竖封面 3:4。</p>
+                  </div>
+                  <div class="publish-actions compact publish-meta-actions">
+                    <div class="publish-ai-action-row">
+                      <button class="ghost-btn" id="generatePublishMetaBtn" type="button">AI 生成抖音发布资料</button>
+                      <button class="ghost-btn" id="generatePublishCoverBtn" type="button">AI 生成双封面</button>
+                    </div>
+                    <div class="inline-status" id="publishAiActionFeedback" role="status" aria-live="polite">点击生成后，这里会显示进度和结果。</div>
+                    <details class="publish-template-tools">
+                      <summary>模板工具</summary>
+                      <div>
+                        <select id="publishTemplateSelect" aria-label="套用发布模板">
+                          <option value="">套用模板</option>
+                        </select>
+                        <button class="ghost-btn" id="savePublishTemplateBtn" type="button">保存为模板</button>
+                        <button class="ghost-btn" id="managePublishTemplatesBtn" type="button">管理模板</button>
+                      </div>
+                    </details>
+                  </div>
+                </div>
+                <div class="publish-meta-grid">
+                  <div class="publish-meta-copy">
+                    <label class="field-card">
+                      <span>标题</span>
+                      <input id="publishMetaTitleInput" maxlength="30" placeholder="30字内，要有钩子" />
+                    </label>
+                    <label class="field-card wide">
+                      <span>作品简介</span>
+                      <textarea id="publishMetaDescriptionInput" rows="6" placeholder="3-5句话，概括视频大致说了什么"></textarea>
+                    </label>
+                    <label class="field-card">
+                      <span>平台标签（抖音）</span>
+                      <input id="publishDouyinTagsInput" placeholder="抖音专属标签" />
+                    </label>
+                  </div>
+                  <div class="field-card wide publish-cover-preview-card publish-preview-column">
+                    <div class="publish-cover-preview-head">
+                      <span>封面预览</span>
+                      <div class="publish-cover-upload-actions">
+                        <label class="mini-btn upload-inline">
+                          上传竖封面 3:4
+                          <input data-publish-cover-upload="vertical" type="file" accept="image/png,image/jpeg,image/webp" />
+                        </label>
+                        <label class="mini-btn upload-inline">
+                          上传横封面 4:3
+                          <input data-publish-cover-upload="horizontal" type="file" accept="image/png,image/jpeg,image/webp" />
+                        </label>
+                      </div>
+                    </div>
+                    <div class="publish-video-preview" id="publishVideoPreview">
+                      <div class="publish-video-preview-frame">
+                        <span>未选择视频</span>
+                      </div>
+                      <small>选择视频后，这里会显示发布对象和路径摘要。</small>
+                    </div>
+                    <div class="publish-cover-preview" id="publishCoverPreview">
+                      <div class="publish-cover-preview-item is-horizontal is-empty">
+                        <strong>横封面 4:3</strong>
+                        <div class="publish-cover-frame">
+                          <span>未生成</span>
+                        </div>
+                        <small>生成后显示横封面</small>
+                      </div>
+                      <div class="publish-cover-preview-item is-vertical is-empty">
+                        <strong>竖封面 3:4</strong>
+                        <div class="publish-cover-frame">
+                          <span>未生成</span>
+                        </div>
+                        <small>生成后显示竖封面</small>
+                      </div>
+                    </div>
+                  </div>
+                  <details class="publish-meta-fold">
+                    <summary>
+                      <strong>权限设置</strong>
+                      <span id="publishPermissionSummary">谁可以看、保存权限、自主声明</span>
+                    </summary>
+                    <div class="publish-meta-fold-grid">
+                      <label class="field-card">
+                        <span>谁可以看</span>
+                        <select id="publishVisibilitySelect">
+                          <option value="public">公开</option>
+                          <option value="friends">好友可见</option>
+                          <option value="private">仅自己</option>
+                        </select>
+                      </label>
+                      <label class="field-card">
+                        <span>保存权限</span>
+                        <select id="publishAllowSaveSelect">
+                          <option value="0">不允许</option>
+                          <option value="1">允许</option>
+                        </select>
+                      </label>
+                      <label class="field-card">
+                        <span>自主声明</span>
+                        <select id="publishOriginalDeclarationSelect">
+                          <option value="none">无声明</option>
+                          <option value="ai_generated" selected>内容由AI生成</option>
+                          <option value="discomfort">可能引人不适</option>
+                          <option value="fictional">虚构演绎，仅供娱乐</option>
+                          <option value="dangerous">危险行为，请勿模仿</option>
+                        </select>
+                      </label>
+                    </div>
+                  </details>
+                  <details class="publish-meta-fold">
+                    <summary>
+                      <strong>高级资料</strong>
+                      <span id="publishAdvancedSummary">分类、通用标签、封面提示词、封面路径</span>
+                    </summary>
+                    <div class="publish-meta-fold-grid">
+                  <label class="field-card">
+                    <span>内部分类 / 备注</span>
+                    <input id="publishContentCategoryInput" placeholder="例如 财经 / 职场 / 知识；仅用于系统内记录" />
+                  </label>
+                  <label class="field-card">
+                    <span>通用标签</span>
+                    <input id="publishCommonTagsInput" placeholder="多个标签用空格或逗号分隔" />
+                    <small>保存时会自动合并到每个平台。</small>
+                  </label>
+                  <label class="field-card">
+                    <span>封面比例</span>
+                    <select id="publishCoverRatioSelect">
+                      <option value="3:4">3:4（默认）</option>
+                      <option value="4:3">4:3（横封面）</option>
+                      <option value="9:16">9:16</option>
+                      <option value="1:1">1:1</option>
+                      <option value="16:9">16:9</option>
+                    </select>
+                  </label>
+                  <label class="field-card wide">
+                    <span>封面提示词</span>
+                    <textarea id="publishCoverPromptInput" rows="3" placeholder="后续可粘贴你的封面提示词工程；不填时会根据标题和简介生成基础提示词"></textarea>
+                  </label>
+                  <label class="field-card">
+                    <span>竖封面图 3:4</span>
+                    <input id="publishVerticalCoverInput" placeholder="AI生成后自动写入右侧竖封面，也可粘贴图片路径" />
+                  </label>
+                  <label class="field-card">
+                    <span>横封面图 4:3</span>
+                    <input id="publishHorizontalCoverInput" placeholder="AI生成后自动写入左侧横封面，也可粘贴图片路径" />
+                  </label>
+                      <label class="field-card">
+                        <span>平台标签（小红书）</span>
+                        <input id="publishXhsTagsInput" placeholder="小红书专属标签" />
+                      </label>
+                      <label class="field-card">
+                        <span>平台标签（视频号）</span>
+                        <input id="publishWxsphTagsInput" placeholder="视频号专属标签" />
+                      </label>
+                    </div>
+                  </details>
+                </div>
+                <div class="inline-status" id="publishMetaStatus">发布资料会跟随队列和任务记录保存。</div>
+                <div class="publish-meta-recovery-actions" id="publishMetaRecoveryActions" hidden>
+                  <button class="ghost-btn" id="retryPublishMetaBtn" type="button">重试生成资料</button>
+                  <button class="ghost-btn" id="retryPublishCoverBtn" type="button">重试生成封面</button>
+                </div>
+              </section>
+            </section>
+            <div class="publish-actions publish-main-actions publish-execute-panel">
+              <div class="publish-execute-header">
+                <div class="publish-execute-copy">
+                  <strong>准备好后执行</strong>
+                  <span id="publishSelectedAccountText">发布前检查：待补齐信息</span>
+                </div>
+                <div class="publish-execute-buttons">
+                  <button class="primary-btn" id="submitPublishBtn" type="button">加入发布队列</button>
+                  <button class="ghost-btn" id="prepareAndSubmitDouyinBtn" type="button">AI 生成资料</button>
+                  <button class="ghost-btn" id="refreshAuthBtn" type="button">刷新授权状态</button>
+                  <button class="ghost-btn secondary-submit-btn" id="submitDouyinNowBtn" type="button">已填好，直接执行</button>
+                </div>
+              </div>
+              <div class="publish-execute-body">
+                <div class="publish-execute-confirm" id="publishExecuteConfirm"></div>
+                <div class="publish-readiness-checklist" id="publishReadinessChecklist" aria-label="执行前检查"></div>
+              </div>
+            </div>
+            <div class="inline-status" id="publishStatus">生成视频会先进入发布队列；点击“开始队列”后才会提交真实发布。</div>
+            <div class="publish-subsections">
+              <details class="publish-panel publish-collapsible-panel">
+                <summary>发布队列</summary>
+                <div class="publish-panel-content">
+                <div class="publish-panel-head">
+                  <div>
+                    <h4>发布队列</h4>
+                    <p>把多条视频加入队列后，按顺序逐条提交发布。</p>
+                  </div>
+                  <div class="publish-actions compact">
+                    <button class="ghost-btn" id="startPublishQueueBtn" type="button">开始队列</button>
+                    <button class="ghost-btn" id="clearPublishQueueBtn" type="button">清空队列</button>
+                  </div>
+                </div>
+                <div class="publish-queue-list" id="publishQueueList"></div>
+                </div>
+              </details>
+              <details class="publish-panel publish-collapsible-panel">
+                <summary>发布任务</summary>
+                <div class="publish-panel-content">
+                <div class="publish-panel-head">
+                  <div>
+                    <h4>发布任务</h4>
+                    <p>查看本地发布任务状态、运行目录和失败原因。</p>
+                  </div>
+                  <div class="publish-actions compact">
+                    <button class="ghost-btn" id="refreshPublishJobsBtn" type="button">刷新任务</button>
+                  </div>
+                </div>
+                <div class="publish-job-toolbar">
+                  <select id="publishJobFilter" aria-label="筛选发布任务">
+                    <option value="all">全部任务</option>
+                    <option value="completed">成功</option>
+                    <option value="failed">失败</option>
+                    <option value="running">运行中</option>
+                  </select>
+                  <label class="publish-job-toggle">
+                    <input id="publishJobTodayOnly" type="checkbox" />
+                    只看今天
+                  </label>
+                  <button class="ghost-btn" id="clearPublishJobFiltersBtn" type="button">清空筛选</button>
+                  <span id="publishJobCount"></span>
+                </div>
+                <div class="publish-job-list" id="publishJobList"></div>
+                </div>
+              </details>
+            </div>
+          </section>
+
+          <section class="step-view" data-view="results">
+            <div class="results-page-actions">
+              <button class="primary-btn" id="openTotalOutputBtn" type="button">打开总输出目录</button>
+            </div>
+            <div class="result-board" id="resultBoard"></div>
+            <div class="deleted-history-panel" id="deletedVideoHistoryPanel" hidden></div>
+          </section>
+
+          <section class="step-view" data-view="system">
+            <div class="section-toolbar">
+              <div>
+                <h3>系统自检与交付验收</h3>
+                <p>检查本地配置、视频服务、发布账号和交付风险；只做读取和提示，不会真实生成或发布。</p>
+              </div>
+              <span class="stage-pill is-safe" id="systemCheckPill">未检查</span>
+            </div>
+            <div class="system-check-hero">
+              <div>
+                <span class="system-check-kicker">交付前建议先看这里</span>
+                <h4>先确认能跑、能查、不会误交付</h4>
+                <p>自检会把关键问题集中显示出来，普通用户可以按“建议处理”逐项修正。</p>
+              </div>
+              <div class="system-check-actions">
+                <button class="primary-btn" id="runSystemCheckBtn" type="button">开始系统自检</button>
+                <button class="ghost-btn" id="showAcceptanceStepsBtn" type="button">查看验收步骤</button>
+                <button class="ghost-btn" id="showDeliveryRisksBtn" type="button">检查交付风险</button>
+              </div>
+            </div>
+            <div class="system-check-summary" id="systemCheckSummary"></div>
+            <div class="system-check-layout">
+              <div class="system-check-main">
+                <div class="system-check-group-grid" id="systemCheckGroups"></div>
+              </div>
+              <aside class="system-check-side">
+                <section class="system-check-card">
+                  <div class="system-check-card-head">
+                    <h4>端到端验收</h4>
+                    <p>按顺序手动验证，不会静默执行高风险操作。</p>
+                  </div>
+                  <ol class="acceptance-list" id="acceptanceStepsList"></ol>
+                </section>
+              </aside>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <aside class="insight-panel" id="insightPanel" aria-label="任务状态">
+        <section class="insight-card brief-step-assist-card" id="briefStepAssistCard">
+          <div class="insight-head">
+            <span>当前步骤</span>
+            <strong id="briefStepStatus">行业输入</strong>
+          </div>
+          <div class="brief-assist-state" id="briefStepStateText">先填写行业和文案要求。</div>
+          <div class="brief-next-action">
+            <span>下一步</span>
+            <strong id="briefStepNextAction">填写后点击生成选题</strong>
+          </div>
+          <ul class="brief-step-list">
+            <li>填写行业或主题</li>
+            <li>确认选题数量、文案风格和字数</li>
+            <li>需要参考资料时，再展开内容参考</li>
+          </ul>
+        </section>
+
+        <section class="insight-card video-step-assist-card" id="videoStepAssistCard">
+          <div class="insight-head">
+            <span>视频生成检查</span>
+            <strong id="videoStepStatus">未开始</strong>
+          </div>
+          <div class="brief-assist-state" id="videoStepStateText">先选择视频形式，再确认文案和参数。</div>
+          <div class="brief-next-action">
+            <span>下一步</span>
+            <strong id="videoStepNextAction">确认后点击生成视频</strong>
+          </div>
+          <ul class="video-step-list">
+            <li>选择视频形式</li>
+            <li>检查文案和高级参数</li>
+            <li>生成视频或保存到批量项目</li>
+          </ul>
+        </section>
+
+        <section class="insight-card results-status-card">
+          <div class="insight-head">
+            <span>当前任务状态中枢</span>
+          </div>
+          <div class="results-completion-head"><span>当前批次完成度</span><strong id="resultsCompletionText">0%</strong></div>
+          <div class="progress-track results-progress-track">
+            <span id="resultsCompletionBar"></span>
+          </div>
+          <div class="results-status-grid">
+            <div><span>进行中</span><strong id="resultsRunningMetric">0</strong></div>
+            <div><span>已完成</span><strong id="resultsDoneMetric">0</strong></div>
+            <div><span>失败</span><strong id="resultsFailedMetric">0</strong></div>
+            <div><span>待处理</span><strong id="resultsPendingMetric">0</strong></div>
+          </div>
+        </section>
+
+        <section class="insight-card workflow-progress-card">
+          <div class="insight-head">
+            <span>生产流程</span>
+            <strong id="progressText">0%</strong>
+          </div>
+          <div class="progress-track">
+            <span id="progressBar"></span>
+          </div>
+          <div class="metric-grid">
+            <div><span>选题</span><strong id="topicMetric">0</strong></div>
+            <div><span>文案</span><strong id="scriptMetric">0</strong></div>
+            <div><span>视频</span><strong id="videoMetric">0</strong></div>
+            <div><span>发布</span><strong id="publishMetric">0</strong></div>
+          </div>
+        </section>
+
+        <section class="insight-card batch-generation-card">
+          <div class="insight-head">
+            <span>批量生成</span>
+            <strong id="batchGenerationStatus">暂无任务</strong>
+          </div>
+          <div class="batch-metric-grid">
+            <div><span>进行中</span><strong id="batchRunningMetric">0</strong></div>
+            <div><span>已完成</span><strong id="batchDoneMetric">0</strong></div>
+            <div><span>失败</span><strong id="batchFailedMetric">0</strong></div>
+            <div><span>待完成</span><strong id="batchPendingMetric">0</strong></div>
+          </div>
+          <p class="batch-generation-detail" id="batchCurrentTask">暂无批量生成任务。</p>
+        </section>
+
+        <section class="insight-card event-insight-card" id="eventInsightCard">
+          <div class="insight-head">
+            <span id="eventLogTitle">最近操作</span>
+            <button class="mini-btn" id="clearLogBtn" type="button">清空</button>
+          </div>
+          <div class="recent-event-preview" id="recentEventPreview">暂无操作记录。</div>
+          <button class="mini-btn recent-events-toggle" id="toggleRecentEventsBtn" type="button">查看全部</button>
+          <div class="event-log" id="eventLog"></div>
+        </section>
+
+        <section class="insight-card results-alert-card" id="resultsAlertCard" hidden>
+          <strong id="resultsAlertText">没有异常任务</strong>
+          <button class="mini-btn" data-video-history-filter="anomaly" type="button">去处理</button>
+        </section>
+
+        <section class="insight-card monitor-insight-card engine-monitor-card">
+          <div class="insight-head">
+            <span>本地视频引擎</span>
+            <strong id="v12StatusText">待检测</strong>
+          </div>
+          <div class="service-status" id="v12ServiceStatus">
+            <span class="service-dot waiting" id="v12StatusDot"></span>
+            <div>
+              <strong id="v12ServiceTitle">尚未检测本地视频引擎</strong>
+              <p id="v12ServiceDetail">检测地址：/api/v12/health</p>
+            </div>
+          </div>
+          <button class="ghost-btn full-btn" id="checkV12Btn" type="button">检测本地引擎</button>
+          <ul class="plain-list compact-list">
+            <li>口播：/api/jobs</li>
+            <li>德鲁克：/api/drucker-video/jobs</li>
+            <li>PPT：/api/ppt/jobs</li>
+          </ul>
+        </section>
+
+        <section class="insight-card monitor-insight-card video-task-monitor-card">
+          <div class="insight-head">
+            <span>视频任务</span>
+            <strong id="druckerJobStatusText">未提交</strong>
+          </div>
+          <div class="service-status">
+            <span class="service-dot waiting" id="druckerJobDot"></span>
+            <div>
+              <strong id="druckerJobTitle">等待提交批量任务</strong>
+              <p id="druckerJobDetail">先生成文案，再在视频设置里选择口播、德鲁克或 PPT。</p>
+            </div>
+          </div>
+          <div class="drucker-job-list" id="druckerJobList"></div>
+        </section>
+
+        <section class="insight-card results-batch-summary-card">
+          <div class="insight-head">
+            <span>当前批次摘要</span>
+            <strong id="resultsBatchState">暂无任务</strong>
+          </div>
+          <p id="resultsBatchDetail">生成视频后，这里会显示当前批次进度。</p>
+          <button class="ghost-btn full-btn" data-locate-latest-result type="button">定位最新任务</button>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="selection-float is-hidden" id="selectionFloat" aria-live="polite">
+      <div>
+        <strong id="selectionSummary">尚未选择选题</strong>
+        <span id="batchHint">先输入板块并生成候选选题。</span>
+      </div>
+      <button class="primary-btn" id="selectionGenerateScriptsBtn" type="button">生成文案</button>
+    </footer>
+  </div>
+
+  <div id="spokenAiEditDrawerHost"></div>
+
+  <script src="./video-production-assets/mock-api.js"></script>
+  <script src="./video-production-assets/analytics.js"></script>
+  <script src="./video-production-assets/app.js"></script>
+</body>
+</html>

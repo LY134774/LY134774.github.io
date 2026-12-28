@@ -1,0 +1,264 @@
+body {
+  min-width: 960px;
+  min-height: 100vh;
+}
+
+.manager-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.top-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.manager-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(320px, 1fr) minmax(360px, 440px);
+  min-height: calc(100vh - 61px);
+}
+
+.sidebar,
+.list-pane,
+.detail-pane {
+  min-width: 0;
+  padding: 16px;
+}
+
+.sidebar {
+  border-right: 1px solid var(--line);
+  background: #fff;
+}
+
+.side-title {
+  margin: 4px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.folder-list {
+  display: grid;
+  gap: 6px;
+}
+
+.tag-side-title {
+  margin-top: 22px;
+}
+
+.tag-list {
+  max-height: 220px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.folder-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0 10px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+
+.folder-button.is-active {
+  border-color: #cfe7f8;
+  background: #ecf7ff;
+  color: var(--blue-dark);
+}
+
+.folder-count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings-box {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-save-button {
+  width: 72px;
+  min-height: 32px;
+  margin-top: 12px;
+  justify-self: end;
+}
+
+.settings-save-button.is-saved {
+  background: #16a36a;
+  border-color: #16a36a;
+}
+
+.mini-field {
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.mini-field input {
+  min-height: 34px;
+  padding: 7px 9px;
+}
+
+.sync-button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.sync-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.sync-grid button {
+  min-height: 34px;
+}
+
+.sync-status {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.list-pane {
+  border-right: 1px solid var(--line);
+  background: #f7fafc;
+}
+
+.list-toolbar {
+  display: grid;
+  grid-template-columns: 1fr 128px;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.list-toolbar select {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 9px;
+  background: white;
+  color: var(--ink);
+}
+
+.detail-pane {
+  background: #fff;
+}
+
+.detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail-head h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.pin-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.detail-image {
+  display: none;
+  min-height: 120px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f3f7fb;
+}
+
+.detail-image img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.welcome-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(17, 32, 51, .42);
+}
+
+.welcome-modal[hidden] {
+  display: none;
+}
+
+.welcome-card {
+  width: min(680px, 100%);
+  padding: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.welcome-card h2 {
+  margin: 0 0 22px;
+  font-size: 34px;
+  line-height: 1.25;
+}
+
+.welcome-card ol {
+  margin: 0 0 30px;
+  padding-left: 30px;
+  color: var(--ink);
+  font-size: 22px;
+  line-height: 1.95;
+  font-weight: 700;
+}
+
+.welcome-card .primary-button {
+  min-width: 128px;
+  min-height: 44px;
+  font-size: 18px;
+}
+
+@media (max-width: 1000px) {
+  body {
+    min-width: 0;
+  }
+
+  .manager-layout {
+    grid-template-columns: 180px 1fr;
+  }
+
+  .detail-pane {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--line);
+  }
+}

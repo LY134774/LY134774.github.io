@@ -865,6 +865,12 @@
             font-size: clamp(1rem, 1.35vw, 1.22rem);
             line-height: 1.7;
         }
+        .project-story-actions { margin-top: clamp(1.35rem, 2.2vw, 1.9rem); display: flex; justify-content: center; }
+        .project-story-demo-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.78rem 1.75rem; border: 1px solid rgba(255, 255, 255, 0.52); border-radius: 999px; background: linear-gradient(135deg, var(--clay) 0%, #FFF3F0 100%); color: #1D1818; font-size: 0.94rem; font-weight: 700; letter-spacing: 0.02em; line-height: 1; text-decoration: none; box-shadow: 0 10px 28px rgba(250, 217, 211, 0.22), 0 0 0 1px rgba(250, 217, 211, 0.16); transition: transform 0.24s ease, box-shadow 0.24s ease, background 0.24s ease; }
+        .project-story-demo-btn:hover { transform: translateY(-2px); background: linear-gradient(135deg, #FFFFFF 0%, var(--clay) 100%); box-shadow: 0 14px 36px rgba(250, 217, 211, 0.34), 0 0 0 4px rgba(250, 217, 211, 0.14); }
+        .project-story-demo-btn:focus-visible { outline: 2px solid var(--clay); outline-offset: 4px; }
+        .project-story-demo-arrow { transition: transform 0.22s ease; }
+        .project-story-demo-btn:hover .project-story-demo-arrow { transform: translateX(3px); }
         .project-mode-tabs {
             display: grid;
             grid-template-columns: repeat(var(--mode-count, 4), minmax(0, 1fr));
@@ -1091,6 +1097,8 @@
             .product-overview-card:nth-child(4) { grid-column: auto; }
         }
         @media (max-width: 640px) {
+            .project-story-actions { margin-top: 1.25rem; }
+            .project-story-demo-btn { padding: 0.72rem 1.55rem; font-size: 0.9rem; }
             .project-mode-tabs { grid-template-columns: 1fr; }
             .project-mode-tab { min-height: auto; }
             .project-stage-note { align-items: flex-start; flex-direction: column; }
@@ -2764,7 +2772,7 @@
 
             const projects = [
                 {
-                    id: 'video-production', badge: '01 · AI Agent · 自动化视频生产平台',
+                    id: 'video-production', badge: '01 · AI Agent · 自动化视频生产平台', demoUrl: 'demos/video-production.html',
                     title: '<span class="project-title-line">把选题、文案、视频生成与发布</span><span class="project-title-line">组织成一条可追踪的自动化流程</span>',
                     lead: '面向内容团队的视频生产工作台，将行业输入、文案生成、视频生成、发布设置和任务结果组织为一条可追踪的生产流程，并保留人工确认与异常处理节点。',
                     modes: [
@@ -2774,7 +2782,7 @@
                     ]
                 },
                 {
-                    id: 'prompt-plugin', badge: '02 · Browser Plugin · 提示词收藏工具',
+                    id: 'prompt-plugin', badge: '02 · Browser Plugin · 提示词收藏工具', demoUrl: 'demos/prompt-plugin.html',
                     title: '<span class="project-title-line">把网页、图片与提示词</span><span class="project-title-line">收进同一个可搜索的 AI 灵感库</span>',
                     lead: '浏览器侧边栏与完整管理页协同工作，支持图片反推提示词、标签分类、云端同步和 CSV 备份，让收藏、检索与复用集中在同一个工具中。',
                     modes: [
@@ -2785,7 +2793,7 @@
                     ]
                 },
                 {
-                    id: 'auto-publish', badge: '03 · Automation · 自媒体平台自动发布',
+                    id: 'auto-publish', badge: '03 · Automation · 自媒体平台自动发布', demoUrl: 'demos/auto-publish.html',
                     title: '<span class="project-title-line">统一管理多平台账号</span><span class="project-title-line">让发布任务与内容表现清晰可见</span>',
                     lead: '将发布中心、排期日历、视频素材和数据看板整合到一个运营工作台，统一管理多平台账号、发布任务、执行状态与数据反馈。',
                     modes: [
@@ -2796,7 +2804,7 @@
                     ]
                 },
                 {
-                    id: 'visual-content', badge: '04 · AI Image · AI 视觉内容处理工作台',
+                    id: 'visual-content', badge: '04 · AI Image · AI 视觉内容处理工作台', demoUrl: 'demos/visual-content.html',
                     title: '<span class="project-title-line">把换脸、换装与视觉编辑能力</span><span class="project-title-line">封装成清晰可控的生成流程</span>',
                     lead: '通过双图输入、生成参数、结果预览与文件管理，把换脸、换装等复杂能力封装成清晰、可控的视觉内容生成流程。',
                     modes: [
@@ -2805,7 +2813,7 @@
                     ]
                 },
                 {
-                    id: 'wireless-canvas', badge: '05 · Visual Workflow · 自研无限画布工具',
+                    id: 'wireless-canvas', badge: '05 · Visual Workflow · 自研无限画布工具', demoUrl: 'demos/wireless-canvas.html',
                     title: '<span class="project-title-line">在无限画布中编排模型与素材</span><span class="project-title-line">让多模态生成流程可视、可复用</span>',
                     lead: '通过节点连接图片、提示词、LLM 和生成模型，并结合资产管理与画布交互，让复杂的多模态内容生产链路可视化、可复用。',
                     modes: [
@@ -2832,6 +2840,13 @@
                         <span class="project-story-badge">${project.badge}</span>
                         <h2 class="project-story-title">${project.title}</h2>
                         <p class="project-story-lead">${project.lead}</p>
+                        <div class="project-story-actions">
+                            <a class="project-story-demo-btn" href="${project.demoUrl}">
+                                <svg class="project-story-demo-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                                <span>在线体验</span>
+                                <svg class="project-story-demo-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+                            </a>
+                        </div>
                     </header>
                     <div class="project-mode-tabs" role="tablist" aria-label="${project.badge}功能" style="--mode-count: ${project.modes.length}">${tabs}</div>
                     <div class="project-stage is-loading">

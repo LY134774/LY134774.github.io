@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="./prompt-plugin-assets/brand-icon.svg" type="image/svg+xml">
+    <title>AI 提示词收藏工具 · 交互演示版</title>
+    <link rel="stylesheet" href="./prompt-plugin-assets/shared.css">
+    <link rel="stylesheet" href="./prompt-plugin-assets/manager.css">
+    <link rel="stylesheet" href="./prompt-plugin-assets/demo-shell.css">
+    <link rel="stylesheet" href="./prompt-plugin-assets/floating-widget.css">
+  </head>
+  <body>
+    <header class="topbar manager-topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>AI 提示词收藏工具</span>
+      </div>
+      <nav class="topbar-center-tabs" aria-label="插件视图切换">
+        <button id="viewManagerTab" class="topbar-view-tab is-active" type="button">管理台</button>
+        <button id="viewWebpageTab" class="topbar-view-tab" type="button">网页悬浮演示</button>
+        <button id="viewSidepanelTab" class="topbar-view-tab" type="button">侧边栏预览</button>
+        <button id="viewAccountTab" class="topbar-view-tab" type="button">账号同步</button>
+      </nav>
+      <div class="top-actions">
+        <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+        <button id="importCsv" class="text-button">导入 CSV</button>
+        <button id="exportCsv" class="text-button">导出 CSV</button>
+        <button id="newItem" class="primary-button">新建提示词</button>
+        <div class="demo-topbar-group" aria-label="演示导航">
+          <span class="demo-pill-badge"><span class="demo-pill-dot"></span>交互演示版</span>
+          <button id="demoResetBtn" class="demo-nav-btn" type="button" title="重置全部演示提示词与设置">重置演示</button>
+          <a id="backToPortfolioBtn" class="demo-nav-btn" href="../index.html#product-showcase">返回作品集</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="manager-layout">
+      <aside class="sidebar">
+        <div class="side-head-row">
+          <div class="side-title">文件夹</div>
+          <button id="addFolderBtn" class="side-add-btn" type="button" title="新建文件夹分类">+ 新建</button>
+        </div>
+        <nav id="folderList" class="folder-list"></nav>
+        <div class="side-title tag-side-title">标签</div>
+        <nav id="tagList" class="folder-list tag-list"></nav>
+        <div class="settings-box">
+          <div class="side-title">插件设置</div>
+          <label class="switch-row">
+            <span>开启悬浮工具</span>
+            <input id="floatingTool" type="checkbox">
+          </label>
+          <label class="switch-row">
+            <span>开启图片预览</span>
+            <input id="imageHoverPreview" type="checkbox">
+          </label>
+          <label class="switch-row">
+            <span>开启智能识别</span>
+            <input id="smartDetect" type="checkbox">
+          </label>
+        </div>
+        <div class="settings-box">
+          <div class="side-title">账号同步</div>
+          <p id="syncStatus" class="sync-status">未登录。登录后会自动同步全部内容。</p>
+          <button id="openAccountPage" class="primary-button sync-button">账号登录 / 注册</button>
+          <button id="logoutAccount" class="text-button sync-button">退出登录</button>
+        </div>
+      </aside>
+
+      <section class="list-pane">
+        <div class="list-toolbar">
+          <input id="searchInput" class="search" placeholder="搜索我的提示词、图片灵感、分类或标签">
+          <select id="pinFilter">
+            <option value="all">全部</option>
+            <option value="pinned">只看置顶</option>
+          </select>
+        </div>
+        <div id="promptList" class="prompt-list"></div>
+      </section>
+
+      <section class="detail-pane">
+        <form id="detailForm" class="form-grid">
+          <div class="detail-head">
+            <h1 id="detailTitle">新建提示词</h1>
+            <label class="pin-check">
+              <input name="pinned" type="checkbox">
+              置顶
+            </label>
+          </div>
+          <input name="id" type="hidden">
+          <label class="field">
+            标题
+            <input name="title" placeholder="例如：高级感产品图">
+          </label>
+          <label class="field">
+            提示词
+            <textarea name="prompt" placeholder="粘贴或输入提示词"></textarea>
+          </label>
+          <div class="two-cols">
+            <label class="field">
+              分类
+              <input name="folder" list="folderOptions" placeholder="例如：人物">
+              <datalist id="folderOptions"></datalist>
+            </label>
+            <label class="field">
+              标签
+              <input name="tags" placeholder="用逗号分隔，例如：写实,头像">
+            </label>
+          </div>
+          <label class="field">
+            关联图片
+            <input name="imageUrl" placeholder="图片链接">
+          </label>
+          <div id="imagePreview" class="detail-image"></div>
+          <label class="field">
+            来源网址
+            <input name="sourceUrl" placeholder="原网页地址">
+          </label>
+          <div class="detail-actions">
+            <button type="button" id="copyPrompt" class="text-button">复制</button>
+            <button type="button" id="deleteItem" class="danger-button">删除</button>
+            <button type="submit" class="primary-button">保存</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <section id="demoWebpageView" aria-label="模拟 AI 网页悬浮演示" hidden>
+      <div class="sim-browser-frame">
+        <div class="sim-browser-bar">
+          <span class="sim-browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="sim-browser-url">https://studio.demo-ai.example/create · 模拟 AI 对话与生图网页</div>
+          <span class="sim-browser-tip">提示：拖曳右侧悬浮球可贴边吸附，点击呼出快捷词库一键填入；划选下方任意文字可一键收藏</span>
+        </div>
+        <div class="sim-page-grid">
+          <div class="sim-chat-pane">
+            <div class="sim-chat-head">
+              <h2>AI 视觉与内容创作对话（模拟网页）</h2>
+              <span class="sim-model-pill">Demo AI Studio · 实时联调</span>
+            </div>
+            <div id="simChatStream" class="sim-chat-stream">
+              <article class="sim-msg">
+                <div class="sim-msg-head">
+                  <strong>灵感提示词示例（可直接划词收藏，或点击右侧按钮收藏）</strong>
+                  <button type="button" class="sim-msg-collect-btn" data-collect-msg="1">收藏这条</button>
+                </div>
+                <div class="sim-msg-body">editorial fashion portrait in soft morning window light, neutral linen blazer, gentle depth of field, medium format film texture, warm natural skin tones, clean magazine cover composition</div>
+              </article>
+              <article class="sim-msg">
+                <div class="sim-msg-head">
+                  <strong>AI 创意助手</strong>
+                  <button type="button" class="sim-msg-collect-btn" data-collect-msg="1">收藏这条</button>
+                </div>
+                <div class="sim-msg-body">你好！这是模拟的 AI 对话 / 生图网页环境。点击页面边缘的蓝色「悬浮球」打开快捷词库，点任意提示词的「一键填入」即可自动填进下方输入框，再点击「模拟发送」体验完整创作闭环。</div>
+              </article>
+            </div>
+            <div id="simAiComposer" class="sim-composer">
+              <textarea id="simAiInput" placeholder="输入 AI 提示词，或点击页面边缘悬浮球选择提示词「一键填入」..."></textarea>
+              <div class="sim-composer-bar">
+                <span class="sim-composer-hint">支持悬浮球一键填入、划词收藏、悬停参考图收藏与反推</span>
+                <div style="display:flex;gap:8px">
+                  <button id="simOpenFloatBtn" class="text-button" type="button">打开悬浮词库</button>
+                  <button id="simAiSendBtn" class="primary-button" type="button">模拟发送</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="sim-gallery-pane">
+            <h3>网页参考图灵感（悬停预览与快捷收藏）</h3>
+            <p>鼠标悬停下方图片将触发原插件 1:1 悬停预览浮窗，支持「收藏图文」与「反推提示词」并实时同步回管理台。</p>
+            <div id="simGalleryCards" style="display:grid;gap:12px"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <div id="welcomeModal" class="welcome-modal" hidden>
+      <article class="welcome-card">
+        <h2>欢迎体验 AI 提示词收藏库</h2>
+        <ol>
+          <li>请先将AI 提示词收藏工具置顶</li>
+          <li>注册账号登录后会实时同步内容</li>
+          <li>使用前刷新网页</li>
+        </ol>
+        <button id="welcomeConfirm" class="primary-button">知道啦</button>
+      </article>
+    </div>
+
+
+    <div id="demoSidepanelDrawer" class="demo-drawer-backdrop" hidden>
+      <div class="demo-sidepanel-shell" role="dialog" aria-modal="true" aria-label="浏览器侧边栏预览">
+        <div class="demo-frame-bar">
+          <span>浏览器侧边栏视图（词库 + 图片反推生图）</span>
+          <button id="closeSidepanelDrawer" class="demo-nav-btn" type="button">关闭</button>
+        </div>
+        <iframe id="demoSidepanelFrame" title="AI 提示词收藏工具侧边栏" src="about:blank"></iframe>
+      </div>
+    </div>
+
+    <div id="demoAccountModal" class="demo-modal-backdrop" hidden>
+      <div class="demo-account-shell" role="dialog" aria-modal="true" aria-label="账号同步设置">
+        <div class="demo-frame-bar">
+          <span>账号登录 / 注册与云端同步</span>
+          <button id="closeAccountModal" class="demo-nav-btn" type="button">关闭</button>
+        </div>
+        <iframe id="demoAccountFrame" title="账号同步" src="about:blank"></iframe>
+      </div>
+    </div>
+
+    <div id="demoImageLightbox" class="demo-lightbox" hidden>
+      <div class="demo-lightbox-card">
+        <div class="demo-frame-bar">
+          <span>配图高清预览</span>
+          <button id="closeImageLightbox" class="demo-nav-btn" type="button">关闭</button>
+        </div>
+        <img id="demoLightboxImg" src="" alt="提示词关联配图预览">
+      </div>
+    </div>
+
+    <div id="demoToast" class="demo-toast" role="status" aria-live="polite"></div>
+
+    <script src="./prompt-plugin-assets/mock-chrome.js"></script>
+    <script src="./prompt-plugin-assets/store.js"></script>
+    <script src="./prompt-plugin-assets/manager.js"></script>
+    <script src="./prompt-plugin-assets/floating-widget.js"></script>
+    <script>
+      (function () {
+        const mgrMain = document.querySelector(".manager-layout");
+        const webView = document.getElementById("demoWebpageView");
+        const spDrawer = document.getElementById("demoSidepanelDrawer");
+        const spFrame = document.getElementById("demoSidepanelFrame");
+        const accModal = document.getElementById("demoAccountModal");
+        const accFrame = document.getElementById("demoAccountFrame");
+        const lb = document.getElementById("demoImageLightbox");
+        const tabMgr = document.getElementById("viewManagerTab");
+        const tabWeb = document.getElementById("viewWebpageTab");
+        const tabSp = document.getElementById("viewSidepanelTab");
+        const tabAcc = document.getElementById("viewAccountTab");
+
+        let baseView = "manager";
+
+        function syncTabs(active) {
+          tabMgr?.classList.toggle("is-active", active === "manager");
+          tabWeb?.classList.toggle("is-active", active === "webpage");
+          tabSp?.classList.toggle("is-active", active === "sidepanel");
+          tabAcc?.classList.toggle("is-active", active === "account");
+        }
+        function closeOverlaysOnly() {
+          if (spDrawer) spDrawer.hidden = true;
+          if (accModal) accModal.hidden = true;
+          syncTabs(baseView);
+        }
+        function openManager() {
+          baseView = "manager";
+          if (mgrMain) mgrMain.hidden = false;
+          if (webView) webView.hidden = true;
+          if (spDrawer) spDrawer.hidden = true;
+          if (accModal) accModal.hidden = true;
+          syncTabs("manager");
+          window.__PROMPT_DEMO_SYNC_SMART_DETECT__?.();
+        }
+        function openWebpage() {
+          baseView = "webpage";
+          if (mgrMain) mgrMain.hidden = true;
+          if (webView) webView.hidden = false;
+          if (spDrawer) spDrawer.hidden = true;
+          if (accModal) accModal.hidden = true;
+          syncTabs("webpage");
+          window.__PROMPT_DEMO_SYNC_SMART_DETECT__?.();
+        }
+        function openSidepanel() {
+          if (accModal) accModal.hidden = true;
+          if (spFrame && spFrame.getAttribute("src") === "about:blank") {
+            spFrame.setAttribute("src", "./prompt-plugin-assets/sidepanel.html");
+          }
+          if (spDrawer) spDrawer.hidden = false;
+          syncTabs("sidepanel");
+        }
+        function openAccount() {
+          if (spDrawer) spDrawer.hidden = true;
+          if (accFrame) accFrame.setAttribute("src", "./prompt-plugin-assets/account.html");
+          if (accModal) accModal.hidden = false;
+          syncTabs("account");
+        }
+
+        window.__PROMPT_DEMO_OPEN_MANAGER__ = openManager;
+        window.__PROMPT_DEMO_OPEN_WEBPAGE__ = openWebpage;
+        window.__PROMPT_DEMO_OPEN_SIDEPANEL__ = openSidepanel;
+        window.__PROMPT_DEMO_OPEN_ACCOUNT__ = openAccount;
+
+        tabMgr?.addEventListener("click", openManager);
+        tabWeb?.addEventListener("click", openWebpage);
+        tabSp?.addEventListener("click", openSidepanel);
+        tabAcc?.addEventListener("click", openAccount);
+        document.getElementById("simOpenFloatBtn")?.addEventListener("click", () => window.__PROMPT_DEMO_TOGGLE_FLOAT_PANEL__?.(true));
+        document.getElementById("closeSidepanelDrawer")?.addEventListener("click", closeOverlaysOnly);
+        document.getElementById("closeAccountModal")?.addEventListener("click", closeOverlaysOnly);
+        spDrawer?.addEventListener("click", (e) => { if (e.target === spDrawer) closeOverlaysOnly(); });
+        accModal?.addEventListener("click", (e) => { if (e.target === accModal) closeOverlaysOnly(); });
+        document.getElementById("closeImageLightbox")?.addEventListener("click", () => { if (lb) lb.hidden = true; });
+        lb?.addEventListener("click", (e) => { if (e.target === lb) lb.hidden = true; });
+        document.getElementById("demoResetBtn")?.addEventListener("click", () => window.__PROMPT_DEMO_RESET__?.());
+
+        window.addEventListener("message", (event) => {
+          if (event.data?.type === "PROMPT_DEMO_OPEN_MANAGER") openManager();
+          if (event.data?.type === "PROMPT_DEMO_OPEN_ACCOUNT") openAccount();
+        });
+      })();
+    </script>
+
+  </body>
+</html>

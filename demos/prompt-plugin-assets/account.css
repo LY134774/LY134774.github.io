@@ -1,0 +1,72 @@
+html,
+body {
+  min-height: 100vh;
+}
+
+.account-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: linear-gradient(180deg, #eef6fb 0%, #f8fbfd 100%);
+}
+
+.account-panel {
+  width: min(420px, 100%);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 22px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.account-brand {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.account-brand .brand-mark {
+  width: 44px;
+  height: 44px;
+}
+
+.account-brand h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.account-brand p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.account-form {
+  display: grid;
+  gap: 14px;
+}
+
+.account-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.account-status {
+  min-height: 20px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.account-status.is-error {
+  color: #b62a2a;
+}
+
+.account-status.is-ok {
+  color: #0f7a4b;
+}

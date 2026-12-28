@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <link rel="icon" href="./brand-icon.svg" type="image/svg+xml">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI 提示词收藏工具</title>
+    <link rel="stylesheet" href="shared.css">
+    <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="sidepanel.css">
+  </head>
+  <body class="side-panel">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>AI 提示词收藏工具</span>
+      </div>
+      <div class="side-top-actions">
+        <button id="openLogPanel" class="log-button" type="button" title="查看请求日志">
+          <span aria-hidden="true">☷</span>
+          <span>日志</span>
+        </button>
+        <button id="openManager" class="icon-button icon-image-button" title="打开管理页" aria-label="打开管理页"></button>
+      </div>
+    </header>
+
+    <nav class="side-tabs" aria-label="侧边栏功能">
+      <button id="libraryTab" class="side-tab is-active" type="button">词库</button>
+      <button id="visionTab" class="side-tab" type="button">反推生图</button>
+    </nav>
+
+    <main class="popup-shell">
+      <section id="libraryView" class="side-view is-active">
+        <input id="searchInput" class="search" placeholder="搜索我的提示词、图片灵感、分类或标签">
+        <section class="quick-actions">
+          <button id="newPrompt" class="text-button">新建</button>
+          <button id="exportCsv" class="text-button">导出 CSV</button>
+        </section>
+        <section id="list" class="prompt-list"></section>
+      </section>
+
+      <section id="visionView" class="side-view vision-view">
+        <section class="vision-card model-card">
+          <section class="provider-basic">
+            <div class="basic-title">基本信息</div>
+            <p>平台显示名、唯一 ID 和请求地址</p>
+            <label class="basic-field">
+              平台名称
+              <select id="aiProvider">
+                <option value="apimart">云端聚合平台</option>
+                <option value="t8star">高速中转平台</option>
+                <option value="runninghub">RunningHub</option>
+              </select>
+            </label>
+            <div class="provider-id-line">平台 ID: <strong id="providerIdText">apimart</strong></div>
+            <label class="basic-field">
+              请求地址
+              <input id="providerApiBase" placeholder="https://api.demo-provider.example">
+            </label>
+            <label class="basic-field">
+              API Key
+              <div class="api-key-row">
+                <input id="providerApiKey" type="password" placeholder="保持当前 Key">
+                <button id="confirmApiKey" class="icon-action-button" type="button" title="保存 API Key">✓</button>
+                <button id="clearApiKey" class="icon-action-button" type="button" title="清空 API Key">⌫</button>
+              </div>
+            </label>
+            <div id="savedKeyHint" class="saved-key-hint">当前 Key 已保存</div>
+          </section>
+          <div class="model-list-head">
+            <div>
+              <strong>模型列表</strong>
+              <span>从上游 API 自动拉取可用模型并按类型分类</span>
+            </div>
+            <button id="pullModels" class="dark-button" type="button">拉取模型</button>
+          </div>
+          <label class="vision-field">
+            语言模型
+            <select id="languageModel"></select>
+          </label>
+          <label class="vision-field">
+            生图模型
+            <select id="imageModel"></select>
+          </label>
+          <label class="vision-field">
+            图像比例
+            <select id="imageAspectRatio">
+              <option value="1:1">1:1</option>
+              <option value="2:3">2:3</option>
+              <option value="3:2">3:2</option>
+              <option value="3:4">3:4</option>
+              <option value="4:3">4:3</option>
+              <option value="9:16">9:16</option>
+              <option value="16:9">16:9</option>
+              <option value="21:9">21:9</option>
+              <option value="9:21">9:21</option>
+              <option value="auto">适配比例</option>
+              <option value="custom">自定义</option>
+            </select>
+          </label>
+          <label class="vision-field">
+            图片大小
+            <select id="imageSizePreset">
+              <option value="1K">1K</option>
+              <option value="2K">2K</option>
+              <option value="4K">4K</option>
+            </select>
+          </label>
+          <button id="saveAiSettings" class="primary-button full-button" type="button">保存</button>
+          <div class="model-test-actions">
+            <button id="testLanguageModel" class="test-button" type="button">测试语言</button>
+            <button id="testImageModel" class="test-button" type="button">测试生图</button>
+          </div>
+          <div id="modelTestStatus" class="model-test-status" hidden></div>
+          <div id="settingsStatus" class="mini-status"></div>
+        </section>
+
+        <section class="prompt-result-card">
+          <h1>提示词结果</h1>
+          <label>
+            中文提示词
+            <textarea id="chinesePrompt" placeholder="右键网页图片并点击“反推图片提示词”，结果会显示在这里"></textarea>
+          </label>
+          <div id="visionError" class="vision-error" hidden></div>
+          <div class="result-actions">
+            <button id="copyChinese" class="soft-button" type="button">复制中文</button>
+            <button id="generateImage" class="green-button" type="button">生成图片</button>
+          </div>
+        </section>
+
+        <section id="generatedImagePanel" class="generated-panel" hidden>
+          <div class="generated-head">
+            <h2>生成结果</h2>
+            <div class="generated-actions">
+              <button id="downloadGenerated" class="text-button" type="button">下载图片</button>
+              <button id="saveGenerated" class="primary-button" type="button">保存到词库</button>
+            </div>
+          </div>
+          <img id="generatedImage" alt="生成图片">
+          <div id="generatedStatus" class="mini-status"></div>
+        </section>
+      </section>
+    </main>
+    <div id="imageHoverPreview" class="popup-image-preview" hidden></div>
+    <section id="detailModal" class="popup-detail-modal" hidden></section>
+    <section id="modelModal" class="model-modal" hidden></section>
+    <section id="logModal" class="log-modal" hidden></section>
+
+    <script src="mock-chrome.js"></script>
+    <script src="store.js"></script>
+    <script src="popup.js"></script>
+    <script src="vision-workbench.js"></script>
+  </body>
+</html>
