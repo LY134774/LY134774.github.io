@@ -2341,11 +2341,10 @@
         if ('scrollRestoration' in history) {
             history.scrollRestoration = 'manual';
         }
-        window.addEventListener('beforeunload', () => {
-            window.scrollTo(0, 0);
-        });
         window.addEventListener('load', () => {
-            window.scrollTo(0, 0);
+            if (!window.location.hash) {
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            }
         });
         
         
