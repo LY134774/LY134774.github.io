@@ -1,0 +1,27 @@
+{
+  "name": "林耀 | AI 产品经理作品集",
+  "short_name": "林耀作品集",
+  "description": "林耀个人 AI 产品与自动化工具作品集，展示 5 款从 0 到 1 自研的 AI 与自动化软件产品。",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#0b0c10",
+  "background_color": "#0b0c10",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

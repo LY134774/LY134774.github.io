@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">林耀作品集 — 曜棱徽印</title>
+  <style>
+    path { fill: #111111; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #FFFFFF; }
+    }
+  </style>
+  <path d="M212 20 H68 C38 20 20 38 20 68 V188 C20 218 38 236 68 236 H188 C218 236 236 218 236 188 V44 L145 135 V192 H111 V135 L59 83 L83 59 L128 104 L212 20 Z"/>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">无限画布 · 节点工作流图标</title>
+  <rect x="0" y="0" width="256" height="256" rx="56" fill="#1d4ed8"/>
+  <path fill="#93c5fd" d="M71 119.34 L175 59.34 L185 76.66 L81 136.66 Z"/>
+  <path fill="#93c5fd" d="M81 119.34 L185 179.34 L175 196.66 L71 136.66 Z"/>
+  <circle cx="76" cy="128" r="30" fill="#ffffff"/>
+  <rect x="150" y="40" width="58" height="58" rx="16" fill="#ffffff"/>
+  <rect x="150" y="158" width="58" height="58" rx="16" fill="#ffffff"/>
+</svg>
