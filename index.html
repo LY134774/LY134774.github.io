@@ -2,6 +2,11 @@
 <html lang="zh-CN" vid="0"><head vid="1">
     <meta charset="UTF-8" vid="2">
     <meta name="viewport" content="width=1440" vid="3">
+    <script>
+        if (window.location.hash && window.location.hash.length > 1) {
+            document.documentElement.classList.add('initial-hash-entry', 'initial-hash-jumping', 'initial-hash-pending');
+        }
+    </script>
     <title vid="4">林耀 | AI 产品经理作品集</title>
     <meta name="description" content="林耀个人 AI 产品经理作品集，展示 5 款从 0 到 1 自研的 AI 与自动化软件产品：自动化视频生产工作台、无限画布、浏览器提示词插件、AI 视觉换脸换装工作台与自媒体自动发布工具。" />
     <meta name="theme-color" content="#0b0c10" />
@@ -54,6 +59,17 @@
 
         html {
             scroll-behavior: smooth;
+        }
+        html.initial-hash-jumping {
+            scroll-behavior: auto;
+        }
+        html.initial-hash-entry #loader {
+            display: none !important;
+        }
+        html.initial-hash-pending .reveal,
+        html.initial-hash-pending .reveal-item {
+            opacity: 1;
+            transform: none;
         }
 
         body {
@@ -2401,22 +2417,48 @@
         const counter = document.querySelector('.counter');
         let count = 0;
         
+        function getInitialHashTarget() {
+            const rawHash = window.location.hash;
+            if (!rawHash || rawHash.length <= 1) return null;
+            let decodedId = rawHash.slice(1);
+            try {
+                decodedId = decodeURIComponent(decodedId);
+            } catch {
+                return null;
+            }
+            return document.getElementById(decodedId);
+        }
+
+        function isAboveOrInTriggerZone(element, viewportRatio) {
+            return element.getBoundingClientRect().top < window.innerHeight * viewportRatio;
+        }
+
+        function revealAllFallback() {
+            const loader = document.getElementById('loader');
+            if (loader) loader.style.display = 'none';
+            document.querySelectorAll('.reveal').forEach(element => {
+                element.classList.add('is-revealed');
+                element.style.opacity = '1';
+                element.style.transform = 'none';
+            });
+            document.querySelectorAll('.reveal-item').forEach(element => {
+                element.classList.remove('reveal-item');
+                element.style.opacity = '1';
+                element.style.transform = 'none';
+            });
+        }
+
         function updateLoader() {
             count += Math.floor(Math.random() * 15) + 1;
             if (count > 100) count = 100;
             counter.innerText = count < 10 ? `0${count}` : count;
-            
+
             if (count < 100) {
                 requestAnimationFrame(updateLoader);
             } else {
                 setTimeout(() => {
                     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
-                        const loader = document.getElementById('loader');
-                        if (loader) loader.style.display = 'none';
-                        document.querySelectorAll('.reveal').forEach(element => {
-                            element.style.opacity = '1';
-                            element.style.transform = 'none';
-                        });
+                        revealAllFallback();
                         initHeroBrandOpen();
                         return;
                     }
@@ -2430,14 +2472,11 @@
                         yPercent: -100,
                         duration: 1,
                         ease: "power4.inOut",
-                        onComplete: initInteractions
+                        onComplete: () => initInteractions()
                     });
                 }, 200);
             }
         }
-        
-        
-        requestAnimationFrame(updateLoader);
 
         const webGLPauseReasons = new Set();
         let webGLAnimationController = null;
@@ -3318,14 +3357,14 @@
         }
 
         
-        function initProjectStoryReveals(reduceMotion) {
+        function initProjectStoryReveals(reduceMotion, immediateVisible = false) {
             document.querySelectorAll('.project-story').forEach(story => {
                 const header = story.querySelector('.project-story-head');
                 const tabs = Array.from(story.querySelectorAll('.project-mode-tab'));
                 const stage = story.querySelector('.project-stage');
                 const targets = [header, ...tabs, stage].filter(Boolean);
 
-                if (reduceMotion) {
+                if (reduceMotion || (immediateVisible && isAboveOrInTriggerZone(story, 0.82))) {
                     gsap.set(targets, { clearProps: 'opacity,transform' });
                     return;
                 }
@@ -3363,17 +3402,18 @@
             });
         }
 
-        function initLayeredReveals(reduceMotion) {
+        function initLayeredReveals(reduceMotion, immediateVisible = false) {
             document.querySelectorAll('.reveal-group').forEach((group) => {
                 const items = Array.from(group.children).filter(item => item.classList.contains('reveal-item'));
                 if (!items.length) return;
 
-                if (reduceMotion) {
+                if (reduceMotion || (immediateVisible && isAboveOrInTriggerZone(group, 0.84))) {
                     items.forEach(item => {
                         item.classList.remove('reveal-item');
                         item.style.opacity = '1';
                         item.style.transform = 'none';
                     });
+                    gsap.set(items, { clearProps: 'opacity,transform' });
                     return;
                 }
 
@@ -3396,13 +3436,13 @@
             });
         }
 
-        function initCountUps(reduceMotion) {
+        function initCountUps(reduceMotion, immediateVisible = false) {
             document.querySelectorAll('.count-up').forEach((element) => {
                 const target = Number(element.dataset.count);
                 const suffix = element.dataset.suffix || '';
                 const finalText = `${target}${suffix}`;
 
-                if (!Number.isFinite(target) || reduceMotion) {
+                if (!Number.isFinite(target) || reduceMotion || (immediateVisible && isAboveOrInTriggerZone(element, 1))) {
                     element.textContent = finalText;
                     return;
                 }
@@ -3518,13 +3558,19 @@
             requestAnimationFrame(() => hero.classList.add('is-brand-ink-playing'));
         }
 
-        function initInteractions() {
+        let interactionsInitialized = false;
+
+        function initInteractions({ immediateVisible = false } = {}) {
+            if (interactionsInitialized) return;
+            interactionsInitialized = true;
+
             gsap.registerPlugin(ScrollTrigger);
 
             const reduceMotion = reducedMotionQuery.matches;
 
             if (reduceMotion) {
                 document.querySelectorAll('.reveal').forEach(element => {
+                    element.classList.add('is-revealed');
                     element.style.opacity = '1';
                     element.style.transform = 'none';
                 });
@@ -3535,11 +3581,17 @@
                 return;
             }
 
-            initHeroBrandOpen();
+            if (!immediateVisible) {
+                initHeroBrandOpen();
+            }
 
-            
             const reveals = document.querySelectorAll('.reveal');
             reveals.forEach(reveal => {
+                if (immediateVisible && isAboveOrInTriggerZone(reveal, 0.85)) {
+                    reveal.classList.add('is-revealed');
+                    gsap.set(reveal, { clearProps: 'opacity,transform' });
+                    return;
+                }
                 gsap.to(reveal, {
                     scrollTrigger: {
                         trigger: reveal,
@@ -3557,12 +3609,11 @@
                 });
             });
 
-            initProjectStoryReveals(false);
-            initLayeredReveals(false);
-            initCountUps(false);
+            initProjectStoryReveals(false, immediateVisible);
+            initLayeredReveals(false, immediateVisible);
+            initCountUps(false, immediateVisible);
             initMethodProgress(false);
 
-            
             gsap.to('#marquee', {
                 xPercent: -50,
                 ease: "none",
@@ -3570,30 +3621,54 @@
                 repeat: -1
             });
 
-            
             if (typeof THREE !== 'undefined' && finePointerQuery.matches) initWebGL();
         }
 
         initProjectStories();
         prepareLayeredReveals();
         protectChineseWords();
-        prepareHeroBrandOpen();
         initProjectImageModal();
         if (!reducedMotionQuery.matches && finePointerQuery.matches) initCursorEffects();
         const videoLoadingController = initExclusiveVideoLoading();
         initVideoModal(videoLoadingController);
         if (!reducedMotionQuery.matches && finePointerQuery.matches) initVideoCardHover(videoLoadingController);
-        if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
+
+        const initialHashTarget = getInitialHashTarget();
+        const rootEl = document.documentElement;
+        if (initialHashTarget) {
             const loader = document.getElementById('loader');
             if (loader) loader.style.display = 'none';
-            document.querySelectorAll('.reveal').forEach(element => {
-                element.style.opacity = '1';
-                element.style.transform = 'none';
-            });
-            document.querySelectorAll('.reveal-item').forEach(element => {
-                element.style.opacity = '1';
-                element.style.transform = 'none';
-            });
+            initialHashTarget.scrollIntoView({ behavior: 'instant', block: 'start' });
+            rootEl.classList.remove('initial-hash-pending');
+
+            if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
+                revealAllFallback();
+            } else {
+                initInteractions({ immediateVisible: true });
+            }
+
+            const restoreSmoothScroll = () => {
+                rootEl.classList.remove('initial-hash-jumping');
+            };
+            window.addEventListener('pointerdown', restoreSmoothScroll, { once: true, passive: true });
+            window.addEventListener('keydown', restoreSmoothScroll, { once: true, passive: true });
+            window.addEventListener('load', () => {
+                requestAnimationFrame(() => {
+                    restoreSmoothScroll();
+                    if (typeof window.ScrollTrigger !== 'undefined') {
+                        window.ScrollTrigger.refresh();
+                    }
+                });
+            }, { once: true });
+        } else {
+            rootEl.classList.remove('initial-hash-entry', 'initial-hash-jumping', 'initial-hash-pending');
+            prepareHeroBrandOpen();
+            if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') {
+                revealAllFallback();
+                initHeroBrandOpen();
+            } else {
+                requestAnimationFrame(updateLoader);
+            }
         }
     </script>
 
